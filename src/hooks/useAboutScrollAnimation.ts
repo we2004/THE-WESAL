@@ -53,6 +53,67 @@ function useAboutScrollAnimation({
         clipPath: "inset(100% 0% 0% 0%)"
       })
 
+      const revealGroups = [
+        {
+          threshold: 0.08,
+          isVisible: false,
+          animation: gsap.to(title, {
+            opacity: 1,
+            duration: 0.34,
+            ease: "power1.out",
+            paused: true
+          })
+        },
+        {
+          threshold: 0.28,
+          isVisible: false,
+          animation: gsap.to(paragraphs[0], {
+            opacity: 1,
+            clipPath: "inset(0% 0% 0% 0%)",
+            duration: 0.42,
+            ease: "power1.out",
+            paused: true
+          })
+        },
+        {
+          threshold: 0.5,
+          isVisible: false,
+          animation: gsap.to(paragraphs[1], {
+            opacity: 1,
+            clipPath: "inset(0% 0% 0% 0%)",
+            duration: 0.42,
+            ease: "power1.out",
+            paused: true
+          })
+        },
+        {
+          threshold: 0.72,
+          isVisible: false,
+          animation: gsap.to(paragraphs[2], {
+            opacity: 1,
+            clipPath: "inset(0% 0% 0% 0%)",
+            duration: 0.42,
+            ease: "power1.out",
+            paused: true
+          })
+        }
+      ]
+
+      const updateTextReveals = (progress: number) => {
+        for (const group of revealGroups) {
+          const shouldBeVisible = progress >= group.threshold
+
+          if (group.isVisible === shouldBeVisible) continue
+
+          group.isVisible = shouldBeVisible
+          if (shouldBeVisible) {
+            group.animation.play()
+          } else {
+            group.animation.reverse()
+          }
+        }
+      }
+
       const timeline = gsap.timeline({
         scrollTrigger: {
           trigger: section,
@@ -62,55 +123,18 @@ function useAboutScrollAnimation({
           pin: section,
           scrub: true,
           invalidateOnRefresh: true,
-          anticipatePin: 1
+          anticipatePin: 1,
+          onUpdate: (self) => updateTextReveals(self.progress),
+          onRefresh: (self) => updateTextReveals(self.progress)
         }
       })
 
-      timeline
-        .to(path, {
-          strokeDashoffset: 0,
-          duration: 1,
-          ease: "none"
-        })
-        .to(
-          title,
-          {
-            opacity: 1,
-            duration: 0.18,
-            ease: "none"
-          },
-          0.03
-        )
-        .to(
-          paragraphs[0],
-          {
-            opacity: 1,
-            clipPath: "inset(0% 0% 0% 0%)",
-            duration: 0.22,
-            ease: "none"
-          },
-          0.14
-        )
-        .to(
-          paragraphs[1],
-          {
-            opacity: 1,
-            clipPath: "inset(0% 0% 0% 0%)",
-            duration: 0.25,
-            ease: "none"
-          },
-          0.32
-        )
-        .to(
-          paragraphs[2],
-          {
-            opacity: 1,
-            clipPath: "inset(0% 0% 0% 0%)",
-            duration: 0.26,
-            ease: "none"
-          },
-          0.52
-        )
+      timeline.to(path, {
+        strokeDashoffset: 0,
+        duration: 1,
+        ease: "none"
+      })
+      updateTextReveals(timeline.scrollTrigger?.progress ?? 0)
     }, section)
 
     return () => context.revert()

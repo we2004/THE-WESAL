@@ -56,13 +56,14 @@ describe("AboutSection", () => {
     expect(paths[0]?.getAttribute("d")?.match(/[Mm]/g)).toHaveLength(1)
   })
 
-  it("pins and reveals the line and biography in one scrubbed timeline", () => {
+  it("scrubs the illustration and reveals text at independent thresholds", () => {
     mockMotionPreference(false)
     setPathLength()
 
     const timeline = gsap.timeline({ paused: true })
     const timelineTo = vi.spyOn(timeline, "to")
     const timelineFactory = vi.spyOn(gsap, "timeline").mockReturnValue(timeline)
+    const textTweenFactory = vi.spyOn(gsap, "to")
 
     const { container } = render(<AboutSection />)
     const section = container.querySelector("section")
@@ -87,25 +88,30 @@ describe("AboutSection", () => {
       pin: section,
       scrub: true
     })
-    expect(timelineTo).toHaveBeenCalledTimes(5)
+    expect(timelineTo).toHaveBeenCalledTimes(1)
     expect(timelineTo.mock.calls[0]?.[0]).toBe(path)
-    expect(timelineTo.mock.calls[1]?.[0]).toBe(heading)
-    expect(timelineTo.mock.calls.slice(2).map(([target]) => target)).toEqual(
-      paragraphs
-    )
-    for (const index of [2, 3, 4]) {
-      expect(timelineTo.mock.calls[index]?.[1]).toMatchObject({
-        opacity: 1,
-        clipPath: "inset(0% 0% 0% 0%)"
-      })
-    }
-    expect(timelineTo.mock.calls.map(([, , position]) => position)).toEqual([
-      undefined,
-      0.03,
-      0.14,
-      0.32,
-      0.52
+    expect(timelineTo.mock.calls[0]?.[1]).toMatchObject({
+      strokeDashoffset: 0,
+      duration: 1,
+      ease: "none"
+    })
+
+    expect(textTweenFactory).toHaveBeenCalledTimes(4)
+    expect(textTweenFactory.mock.calls.map(([target]) => target)).toEqual([
+      heading,
+      ...paragraphs
     ])
+    for (const [, vars] of textTweenFactory.mock.calls) {
+      expect(vars).toMatchObject({
+        opacity: 1,
+        paused: true,
+        ease: "power1.out"
+      })
+      expect(vars).not.toHaveProperty("scrollTrigger")
+    }
+
+    expect(timelineOptions?.scrollTrigger).toHaveProperty("onUpdate")
+    expect(timelineOptions?.scrollTrigger).toHaveProperty("onRefresh")
 
     timeline.kill()
   })
