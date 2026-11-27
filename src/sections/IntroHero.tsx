@@ -1,4 +1,5 @@
 import { useRef } from "react"
+import GrainOverlay from "../components/GrainOverlay"
 import useIntroSequence from "../hooks/useIntroSequence"
 
 const firstName = ["W", "E", "S", "A", "L"]
@@ -19,8 +20,10 @@ function IntroHero() {
   return (
     <main
       ref={heroRef}
-      className="grain-surface relative isolate flex min-h-svh flex-col justify-between overflow-hidden bg-deep-slate px-3 py-3 xs:px-5 xs:py-4 md:px-6 md:py-5 xl:px-8 xl:py-6"
+      className="relative isolate flex min-h-svh flex-col justify-between overflow-hidden bg-deep-slate px-3 py-3 xs:px-5 xs:py-4 md:px-6 md:py-5 xl:px-8 xl:py-6"
     >
+      <GrainOverlay />
+
       <header className="relative z-10 flex min-h-11 items-center justify-between gap-4 text-[0.625rem] font-light uppercase tracking-[0.16em] text-warm-ivory xs:text-xs">
         <p>Wesal Ismail</p>
         <a
@@ -89,8 +92,9 @@ function IntroHero() {
         ref={curtainRef}
         aria-hidden="true"
         hidden={prefersReducedMotion}
-        className="opening-curtain grain-surface absolute inset-0 z-20 flex items-end justify-end bg-earth-shadow p-4 xs:p-6 md:p-8"
+        className="opening-curtain absolute inset-0 z-20 flex items-end justify-end bg-earth-shadow p-4 xs:p-6 md:p-8"
       >
+        <GrainOverlay />
         <span
           ref={counterRef}
           className="opening-counter relative z-10 font-display text-[clamp(3.75rem,12vw,9rem)] leading-none tracking-[-0.06em] text-warm-ivory"
