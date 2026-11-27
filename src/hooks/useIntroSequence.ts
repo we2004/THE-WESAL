@@ -70,7 +70,7 @@ function useIntroSequence({
             rotationX: 0,
             scale: 1,
             duration: 0.42,
-            stagger: 0.09,
+            stagger: 0.07,
             ease: "back.out(1.3)"
           },
           "-=0.08"

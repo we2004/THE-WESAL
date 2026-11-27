@@ -8,18 +8,21 @@
   --breakpoint-xl: 80rem;
   --breakpoint-2xl: 96rem;
 
-  --color-atmosphere: #405c69;
-  --color-ink: #17272f;
-  --color-paper: #ece5d7;
-  --color-letter: #293e49;
+  --color-muted-sky: #577c92;
+  --color-dusty-blue: #8ba6b2;
+  --color-warm-earth: #bb946c;
+  --color-burnt-ochre: #a06429;
+  --color-warm-ivory: #eee8db;
+  --color-deep-slate: #293d4a;
+  --color-earth-shadow: #25241e;
   --font-display: "Archivo Black", sans-serif;
   --font-sans: "Inter", sans-serif;
 }
 
 :root {
   font-family: var(--font-sans);
-  color: var(--color-paper);
-  background: var(--color-ink);
+  color: var(--color-warm-ivory);
+  background: var(--color-deep-slate);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
