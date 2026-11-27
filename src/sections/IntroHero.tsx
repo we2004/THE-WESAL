@@ -1,0 +1,100 @@
+import { useRef } from "react"
+import useIntroSequence from "../hooks/useIntroSequence"
+
+const firstName = ["W", "E", "S", "A", "L"]
+const lastName = ["I", "S", "M", "A", "I", "L"]
+
+function IntroHero() {
+  const heroRef = useRef<HTMLElement>(null)
+  const curtainRef = useRef<HTMLDivElement>(null)
+  const counterRef = useRef<HTMLSpanElement>(null)
+  const tileRefs = useRef<HTMLDivElement[]>([])
+  const prefersReducedMotion = useIntroSequence({
+    heroRef,
+    curtainRef,
+    counterRef,
+    tileRefs
+  })
+
+  return (
+    <main
+      ref={heroRef}
+      className="grain-surface relative isolate flex min-h-svh flex-col justify-between overflow-hidden bg-atmosphere px-3 py-3 xs:px-5 xs:py-4 md:px-6 md:py-5 xl:px-8 xl:py-6"
+    >
+      <header className="relative z-10 flex min-h-11 items-center justify-between gap-4 text-[0.625rem] font-light uppercase tracking-[0.16em] xs:text-xs">
+        <p>Wesal Ismail</p>
+        <a
+          className="flex min-h-11 items-center justify-center text-end transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-paper"
+          href="#contact"
+        >
+          Contact{" "}
+          <span
+            className="rtl:-scale-x-100"
+            aria-hidden="true"
+          >
+            &nbsp;↗
+          </span>
+        </a>
+      </header>
+
+      <h1 className="sr-only">Wesal Ismail</h1>
+
+      <div
+        className="intro-grid relative z-10 mx-auto"
+        dir="ltr"
+        aria-hidden="true"
+      >
+        {firstName.map((letter, index) => (
+          <div
+            key={`first-${index}`}
+            ref={(element) => {
+              if (element) {
+                tileRefs.current[index] = element
+              }
+            }}
+            className="col-span-6 grid place-items-center rounded-md bg-paper font-display text-letter [font-size:clamp(2.5rem,11vw,8.5rem)] leading-none"
+          >
+            {letter}
+          </div>
+        ))}
+
+        {firstName.map((_, index) => (
+          <div
+            key={`breathing-${index}`}
+            className="col-span-6 rounded-md bg-paper"
+          />
+        ))}
+
+        {lastName.map((letter, index) => (
+          <div
+            key={`last-${index}`}
+            ref={(element) => {
+              if (element) {
+                tileRefs.current[firstName.length + index] = element
+              }
+            }}
+            className="col-span-5 grid place-items-center rounded-md bg-paper font-display text-letter [font-size:clamp(2.25rem,9.5vw,7.25rem)] leading-none"
+          >
+            {letter}
+          </div>
+        ))}
+      </div>
+
+      <div
+        ref={curtainRef}
+        aria-hidden="true"
+        hidden={prefersReducedMotion}
+        className="opening-curtain grain-surface absolute inset-0 z-20 flex items-end justify-end bg-ink p-4 xs:p-6 md:p-8"
+      >
+        <span
+          ref={counterRef}
+          className="opening-counter relative z-10 font-display text-[clamp(3.75rem,12vw,9rem)] leading-none tracking-[-0.06em] text-paper"
+        >
+          000
+        </span>
+      </div>
+    </main>
+  )
+}
+
+export default IntroHero
