@@ -64,20 +64,6 @@ function IntroHero() {
           </SwayTile>
         ))}
 
-        {firstName.map((_, index) => (
-          <SwayTile
-            key={`breathing-${index}`}
-            gridClassName="col-span-6"
-            isActive={isIntroComplete}
-            tileRef={(element) => {
-              if (element) {
-                tileRefs.current[firstName.length + index] = element
-              }
-            }}
-            className="h-full w-full rounded-md bg-warm-ivory"
-          />
-        ))}
-
         {lastName.map((letter, index) => (
           <SwayTile
             key={`last-${index}`}
@@ -85,13 +71,28 @@ function IntroHero() {
             isActive={isIntroComplete}
             tileRef={(element) => {
               if (element) {
-                tileRefs.current[firstName.length * 2 + index] = element
+                tileRefs.current[firstName.length + index] = element
               }
             }}
             className="grid h-full w-full place-items-center rounded-md bg-warm-ivory font-display text-deep-slate [font-size:clamp(2.25rem,9.5vw,7.25rem)] leading-none"
           >
             {letter}
           </SwayTile>
+        ))}
+
+        {firstName.map((_, index) => (
+          <SwayTile
+            key={`breathing-${index}`}
+            gridClassName="col-span-6"
+            isActive={isIntroComplete}
+            tileRef={(element) => {
+              if (element) {
+                tileRefs.current[firstName.length + lastName.length + index] =
+                  element
+              }
+            }}
+            className="h-full w-full rounded-md bg-warm-ivory"
+          />
         ))}
       </div>
 

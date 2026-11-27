@@ -30,7 +30,7 @@ it("shows the editorial name and skips the opening for reduced motion", () => {
   expect(screen.getByText("000")).not.toBeVisible()
 })
 
-it("stacks all tiles in top-to-bottom reading order", () => {
+it("fades the first name, last name, then breathing tiles", () => {
   setMotionPreference(false)
   const timeline = gsap.timeline({ paused: true })
   const timelineTo = vi.spyOn(timeline, "to")
@@ -58,17 +58,17 @@ it("stacks all tiles in top-to-bottom reading order", () => {
     "S",
     "A",
     "L",
-    "",
-    "",
-    "",
-    "",
-    "",
     "I",
     "S",
     "M",
     "A",
     "I",
-    "L"
+    "L",
+    "",
+    "",
+    "",
+    "",
+    ""
   ])
   expect(gsapSet.mock.calls[0]?.[1]).toMatchObject({ opacity: 0 })
 
