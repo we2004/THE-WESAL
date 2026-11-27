@@ -113,6 +113,54 @@ describe("AboutSection", () => {
     expect(timelineOptions?.scrollTrigger).toHaveProperty("onUpdate")
     expect(timelineOptions?.scrollTrigger).toHaveProperty("onRefresh")
 
+    const scrollTriggerOptions = timelineOptions?.scrollTrigger
+    if (
+      !scrollTriggerOptions ||
+      typeof scrollTriggerOptions !== "object" ||
+      !("onRefresh" in scrollTriggerOptions) ||
+      typeof scrollTriggerOptions.onRefresh !== "function"
+    ) {
+      throw new Error("Expected ScrollTrigger refresh options")
+    }
+
+    const spacer = section?.parentElement
+    const originalClientWidth = Object.getOwnPropertyDescriptor(
+      document.documentElement,
+      "clientWidth"
+    )
+    if (!spacer) throw new Error("Expected the section container")
+
+    spacer.classList.add("pin-spacer")
+    const bodyRect = vi
+      .spyOn(document.body, "getBoundingClientRect")
+      .mockReturnValue({
+        width: 640.5
+      } as DOMRect)
+    Object.defineProperty(document.documentElement, "clientWidth", {
+      configurable: true,
+      value: 641
+    })
+
+    try {
+      scrollTriggerOptions.onRefresh({
+        progress: 0
+      } as Parameters<typeof scrollTriggerOptions.onRefresh>[0])
+
+      expect(spacer.style.width).toBe("640.5px")
+      expect(section?.style.maxInlineSize).toBe("640.5px")
+    } finally {
+      bodyRect.mockRestore()
+      if (originalClientWidth) {
+        Object.defineProperty(
+          document.documentElement,
+          "clientWidth",
+          originalClientWidth
+        )
+      } else {
+        Reflect.deleteProperty(document.documentElement, "clientWidth")
+      }
+    }
+
     timeline.kill()
   })
 })

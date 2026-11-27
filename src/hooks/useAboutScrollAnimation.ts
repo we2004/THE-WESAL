@@ -26,9 +26,25 @@ function useAboutScrollAnimation({
     if (!section || !path || !title || paragraphs.length !== 3) return
 
     const pathLength = path.getTotalLength()
+    const originalMaxInlineSize = section.style.maxInlineSize
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches
+
+    const syncPinWidths = () => {
+      const spacer = section.parentElement
+      const container = spacer?.parentElement
+
+      if (!spacer?.classList.contains("pin-spacer") || !container) return
+
+      const availableWidth = Math.min(
+        document.documentElement.clientWidth,
+        container.getBoundingClientRect().width
+      )
+
+      section.style.maxInlineSize = `${availableWidth}px`
+      spacer.style.width = `${availableWidth}px`
+    }
 
     const context = gsap.context(() => {
       if (prefersReducedMotion) {
@@ -125,7 +141,10 @@ function useAboutScrollAnimation({
           invalidateOnRefresh: true,
           anticipatePin: 1,
           onUpdate: (self) => updateTextReveals(self.progress),
-          onRefresh: (self) => updateTextReveals(self.progress)
+          onRefresh: (self) => {
+            updateTextReveals(self.progress)
+            syncPinWidths()
+          }
         }
       })
 
@@ -137,7 +156,31 @@ function useAboutScrollAnimation({
       updateTextReveals(timeline.scrollTrigger?.progress ?? 0)
     }, section)
 
-    return () => context.revert()
+    let resizeFrame: number | undefined
+    const handleResize = () => {
+      if (resizeFrame !== undefined) {
+        window.cancelAnimationFrame(resizeFrame)
+      }
+
+      resizeFrame = window.requestAnimationFrame(() => {
+        resizeFrame = undefined
+        syncPinWidths()
+        ScrollTrigger.refresh()
+      })
+    }
+
+    if (!prefersReducedMotion) {
+      window.addEventListener("resize", handleResize)
+    }
+
+    return () => {
+      window.removeEventListener("resize", handleResize)
+      if (resizeFrame !== undefined) {
+        window.cancelAnimationFrame(resizeFrame)
+      }
+      context.revert()
+      section.style.maxInlineSize = originalMaxInlineSize
+    }
   }, [paragraphRefs, pathRef, sectionRef, titleRef])
 }
 
