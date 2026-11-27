@@ -1,5 +1,6 @@
 import { useRef } from "react"
 import GrainOverlay from "../components/GrainOverlay"
+import SwayTile from "../components/tiles/SwayTile"
 import useIntroSequence from "../hooks/useIntroSequence"
 
 const firstName = ["W", "E", "S", "A", "L"]
@@ -10,7 +11,7 @@ function IntroHero() {
   const curtainRef = useRef<HTMLDivElement>(null)
   const counterRef = useRef<HTMLSpanElement>(null)
   const tileRefs = useRef<HTMLDivElement[]>([])
-  const prefersReducedMotion = useIntroSequence({
+  const { isIntroComplete, prefersReducedMotion } = useIntroSequence({
     heroRef,
     curtainRef,
     counterRef,
@@ -48,43 +49,49 @@ function IntroHero() {
         aria-hidden="true"
       >
         {firstName.map((letter, index) => (
-          <div
+          <SwayTile
             key={`first-${index}`}
-            ref={(element) => {
+            gridClassName="col-span-6"
+            isActive={isIntroComplete}
+            tileRef={(element) => {
               if (element) {
                 tileRefs.current[index] = element
               }
             }}
-            className="col-span-6 grid place-items-center rounded-md bg-warm-ivory font-display text-deep-slate [font-size:clamp(2.5rem,11vw,8.5rem)] leading-none"
+            className="grid h-full w-full place-items-center rounded-md bg-warm-ivory font-display text-deep-slate [font-size:clamp(2.5rem,11vw,8.5rem)] leading-none"
           >
             {letter}
-          </div>
+          </SwayTile>
         ))}
 
         {firstName.map((_, index) => (
-          <div
+          <SwayTile
             key={`breathing-${index}`}
-            ref={(element) => {
+            gridClassName="col-span-6"
+            isActive={isIntroComplete}
+            tileRef={(element) => {
               if (element) {
                 tileRefs.current[firstName.length + index] = element
               }
             }}
-            className="col-span-6 rounded-md bg-warm-ivory"
+            className="h-full w-full rounded-md bg-warm-ivory"
           />
         ))}
 
         {lastName.map((letter, index) => (
-          <div
+          <SwayTile
             key={`last-${index}`}
-            ref={(element) => {
+            gridClassName="col-span-5"
+            isActive={isIntroComplete}
+            tileRef={(element) => {
               if (element) {
                 tileRefs.current[firstName.length * 2 + index] = element
               }
             }}
-            className="col-span-5 grid place-items-center rounded-md bg-warm-ivory font-display text-deep-slate [font-size:clamp(2.25rem,9.5vw,7.25rem)] leading-none"
+            className="grid h-full w-full place-items-center rounded-md bg-warm-ivory font-display text-deep-slate [font-size:clamp(2.25rem,9.5vw,7.25rem)] leading-none"
           >
             {letter}
-          </div>
+          </SwayTile>
         ))}
       </div>
 

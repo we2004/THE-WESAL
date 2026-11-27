@@ -34,6 +34,7 @@ it("stacks all tiles in top-to-bottom reading order", () => {
   setMotionPreference(false)
   const timeline = gsap.timeline({ paused: true })
   const timelineTo = vi.spyOn(timeline, "to")
+  const gsapSet = vi.spyOn(gsap, "set")
   vi.spyOn(gsap, "timeline").mockReturnValue(timeline)
 
   render(<IntroHero />)
@@ -69,6 +70,17 @@ it("stacks all tiles in top-to-bottom reading order", () => {
     "I",
     "L"
   ])
-  expect(timelineTo.mock.calls[2]?.[1]).toMatchObject({ stagger: 0.07 })
+  expect(gsapSet.mock.calls[0]?.[1]).toMatchObject({ opacity: 0 })
+
+  const entranceTween = timelineTo.mock.calls[2]?.[1]
+  expect(entranceTween).toMatchObject({
+    opacity: 1,
+    duration: 0.42,
+    stagger: 0.07,
+    ease: "power1.out"
+  })
+  expect(entranceTween).not.toHaveProperty("y")
+  expect(entranceTween).not.toHaveProperty("scale")
+  expect(entranceTween).not.toHaveProperty("rotationX")
   timeline.kill()
 })

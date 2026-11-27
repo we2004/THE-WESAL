@@ -1,4 +1,4 @@
-import { useLayoutEffect, type RefObject } from "react"
+import { useLayoutEffect, useState, type RefObject } from "react"
 import { gsap } from "gsap"
 
 type IntroSequenceRefs = {
@@ -17,6 +17,7 @@ function useIntroSequence({
   const prefersReducedMotion =
     typeof window !== "undefined" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  const [isIntroComplete, setIntroComplete] = useState(prefersReducedMotion)
 
   useLayoutEffect(() => {
     const hero = heroRef.current
@@ -36,10 +37,7 @@ function useIntroSequence({
 
     const context = gsap.context(() => {
       gsap.set(tiles, {
-        autoAlpha: 0,
-        y: -36,
-        rotationX: 8,
-        scale: 0.98
+        opacity: 0
       })
 
       const progress = { value: 0 }
@@ -65,13 +63,11 @@ function useIntroSequence({
         .to(
           tiles,
           {
-            autoAlpha: 1,
-            y: 0,
-            rotationX: 0,
-            scale: 1,
+            opacity: 1,
             duration: 0.42,
             stagger: 0.07,
-            ease: "back.out(1.3)"
+            ease: "power1.out",
+            onComplete: () => setIntroComplete(true)
           },
           "-=0.08"
         )
@@ -80,7 +76,7 @@ function useIntroSequence({
     return () => context.revert()
   }, [counterRef, curtainRef, heroRef, prefersReducedMotion, tileRefs])
 
-  return prefersReducedMotion
+  return { isIntroComplete, prefersReducedMotion }
 }
 
 export default useIntroSequence
