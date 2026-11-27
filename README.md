@@ -1,6 +1,7 @@
 # THE PORTFOLIO
 
-An editorial portfolio intro built with React, TypeScript, Tailwind CSS and GSAP.
+An editorial portfolio with a React, TypeScript, Tailwind CSS and GSAP intro, plus
+a pinned, scroll-driven About section.
 
 ## Development
 

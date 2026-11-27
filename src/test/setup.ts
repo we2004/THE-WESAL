@@ -19,6 +19,20 @@ Object.defineProperty(window, "PointerEvent", {
   value: TestPointerEvent
 })
 
+Object.defineProperty(window, "matchMedia", {
+  configurable: true,
+  value: (media: string) => ({
+    matches: false,
+    media,
+    onchange: null,
+    addListener: () => {},
+    removeListener: () => {},
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    dispatchEvent: () => false
+  })
+})
+
 afterEach(() => {
   cleanup()
 })

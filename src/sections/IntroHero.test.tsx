@@ -1,26 +1,11 @@
 import { expect, it, vi } from "vitest"
 import { render, screen } from "@testing-library/react"
 import { gsap } from "gsap"
+import { mockMotionPreference } from "../test/mockMotionPreference"
 import IntroHero from "./IntroHero"
 
-function setMotionPreference(matches: boolean) {
-  Object.defineProperty(window, "matchMedia", {
-    configurable: true,
-    value: () => ({
-      matches,
-      media: "(prefers-reduced-motion: reduce)",
-      onchange: null,
-      addListener: () => {},
-      removeListener: () => {},
-      addEventListener: () => {},
-      removeEventListener: () => {},
-      dispatchEvent: () => false
-    })
-  })
-}
-
 it("shows the editorial name and skips the opening for reduced motion", () => {
-  setMotionPreference(true)
+  mockMotionPreference(true)
   render(<IntroHero />)
 
   expect(
@@ -31,7 +16,7 @@ it("shows the editorial name and skips the opening for reduced motion", () => {
 })
 
 it("fades the first name, last name, then breathing tiles", () => {
-  setMotionPreference(false)
+  mockMotionPreference(false)
   const timeline = gsap.timeline({ paused: true })
   const timelineTo = vi.spyOn(timeline, "to")
   const gsapSet = vi.spyOn(gsap, "set")
