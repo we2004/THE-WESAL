@@ -3,9 +3,9 @@ import GrainOverlay from "../components/GrainOverlay"
 import useAboutScrollAnimation from "../hooks/useAboutScrollAnimation"
 
 const biography = [
-  "A Software Engineering student at the University of Jeddah who loves building things and exploring what the web can become.",
-  "I'm currently drawn to creative frontend development, interactive design and animations. I'm also exploring full-stack development, AI-powered products and different ways to automate workflows.",
-  "I enjoy learning independently, experimenting with new ideas and figuring things out by building them. :)"
+  "Is a Software Engineering student at the University of Jeddah who loves building things and exploring what the web can become.",
+  "Is currently drawn to creative frontend development, interactive design and animations. She is also exploring full-stack development, AI-powered products and different ways to automate workflows.",
+  "Enjoys learning independently, experimenting with new ideas and figuring things out by building them. :)"
 ]
 
 function AboutSection() {
@@ -51,7 +51,7 @@ function AboutSection() {
         dir="ltr"
         className="relative z-10 flex min-h-svh w-full flex-col px-4 py-5 xs:px-6 xs:py-6 md:px-8 md:py-8"
       >
-        <p className="font-sans text-[0.625rem] font-light tracking-[0.16em] text-warm-ivory xs:text-xs">
+        <p className="font-sans text-[clamp(0.625rem,0.94vw,0.75rem)] font-light tracking-[0.16em] text-warm-ivory xs:text-[clamp(0.75rem,0.94vw,1.125rem)]">
           //01
         </p>
 
@@ -59,12 +59,12 @@ function AboutSection() {
           <h2
             id="about-title"
             ref={titleRef}
-            className="font-display text-[clamp(5.5rem,18vw,14rem)] leading-[0.78] tracking-[-0.08em] text-warm-ivory md:text-[clamp(8rem,15vw,14rem)]"
+            className="whitespace-nowrap font-display text-[clamp(1.75rem,17.5vw,8.25rem)] leading-[0.78] tracking-[-0.08em] text-warm-ivory md:text-[clamp(8.25rem,10.3vw,12rem)]"
           >
-            I AM
+            WESAL
           </h2>
 
-          <div className=" mt-6 max-w-[34rem] space-y-3 font-sans text-[0.8125rem] leading-[1.55] text-warm-ivory md:mt-9 md:max-w-[25rem] md:space-y-4 md:text-sm lg:max-w-[34rem] lg:text-base">
+          <div className="mt-6 max-w-[34rem] space-y-3 font-sans text-[clamp(0.8125rem,1.875vw,0.875rem)] leading-[1.55] text-warm-ivory md:mt-[clamp(2.25rem,2.8125vw,3.5rem)] md:max-w-[clamp(25rem,42.5vw,50rem)] md:space-y-[clamp(1rem,1.25vw,1.5rem)] md:text-[clamp(0.875rem,1.5625vw,1rem)] lg:text-[clamp(1rem,1.25vw,1.5rem)]">
             {biography.map((paragraph, index) => (
               <p
                 key={paragraph}

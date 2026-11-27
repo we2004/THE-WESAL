@@ -34,20 +34,20 @@ describe("AboutSection", () => {
     setPathLength()
     const { container } = render(<AboutSection />)
 
-    expect(screen.getByRole("heading", { name: "I AM" })).toBeVisible()
+    expect(screen.getByRole("heading", { name: "WESAL" })).toBeVisible()
     expect(
       screen.getByText(
-        "A Software Engineering student at the University of Jeddah who loves building things and exploring what the web can become."
+        "Is a Software Engineering student at the University of Jeddah who loves building things and exploring what the web can become."
       )
     ).toBeVisible()
     expect(
       screen.getByText(
-        "I'm currently drawn to creative frontend development, interactive design and animations. I'm also exploring full-stack development, AI-powered products and different ways to automate workflows."
+        "Is currently drawn to creative frontend development, interactive design and animations. She is also exploring full-stack development, AI-powered products and different ways to automate workflows."
       )
     ).toBeVisible()
     expect(
       screen.getByText(
-        "I enjoy learning independently, experimenting with new ideas and figuring things out by building them. :)"
+        "Enjoys learning independently, experimenting with new ideas and figuring things out by building them. :)"
       )
     ).toBeVisible()
 
@@ -68,16 +68,16 @@ describe("AboutSection", () => {
     const { container } = render(<AboutSection />)
     const section = container.querySelector("section")
     const path = section?.querySelector("path")
-    const heading = screen.getByRole("heading", { name: "I AM" })
+    const heading = screen.getByRole("heading", { name: "WESAL" })
     const paragraphs = [
       screen.getByText(
-        "A Software Engineering student at the University of Jeddah who loves building things and exploring what the web can become."
+        "Is a Software Engineering student at the University of Jeddah who loves building things and exploring what the web can become."
       ),
       screen.getByText(
-        "I'm currently drawn to creative frontend development, interactive design and animations. I'm also exploring full-stack development, AI-powered products and different ways to automate workflows."
+        "Is currently drawn to creative frontend development, interactive design and animations. She is also exploring full-stack development, AI-powered products and different ways to automate workflows."
       ),
       screen.getByText(
-        "I enjoy learning independently, experimenting with new ideas and figuring things out by building them. :)"
+        "Enjoys learning independently, experimenting with new ideas and figuring things out by building them. :)"
       )
     ]
     const timelineOptions = timelineFactory.mock.calls[0]?.[0]
