@@ -1,12 +1,13 @@
+import StackedSectionTransition from "./components/StackedSectionTransition"
 import IntroHero from "./sections/IntroHero"
 import AboutSection from "./sections/AboutSection"
 
 function App() {
   return (
-    <>
-      <IntroHero />
-      <AboutSection />
-    </>
+    <StackedSectionTransition
+      outgoing={<IntroHero />}
+      incoming={<AboutSection />}
+    />
   )
 }
 
