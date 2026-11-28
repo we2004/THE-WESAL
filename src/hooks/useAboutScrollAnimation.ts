@@ -30,6 +30,7 @@ function useAboutScrollAnimation({
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches
+    let flowerTween: gsap.core.Tween | undefined
 
     const syncPinWidths = () => {
       const spacer = section.parentElement
@@ -130,30 +131,48 @@ function useAboutScrollAnimation({
         }
       }
 
-      const timeline = gsap.timeline({
-        scrollTrigger: {
-          trigger: section,
-          start: "top top",
-          end: () =>
-            `+=${window.innerHeight * (window.innerWidth < 768 ? 1.65 : 2.1)}`,
-          pin: section,
-          scrub: true,
-          invalidateOnRefresh: true,
-          anticipatePin: 1,
-          onUpdate: (self) => updateTextReveals(self.progress),
-          onRefresh: (self) => {
-            updateTextReveals(self.progress)
-            syncPinWidths()
-          }
+      const resetFlower = () => {
+        flowerTween?.kill()
+        flowerTween = undefined
+        gsap.set(path, { strokeDashoffset: pathLength })
+      }
+
+      ScrollTrigger.create({
+        trigger: section,
+        start: "top bottom",
+        end: "top top",
+        onLeave: () => {
+          flowerTween?.kill()
+          flowerTween = gsap.fromTo(
+            path,
+            { strokeDashoffset: pathLength },
+            {
+              strokeDashoffset: 0,
+              duration: 4.5,
+              ease: "power1.inOut"
+            }
+          )
+        },
+        onUpdate: (self) => {
+          if (self.progress === 0 && self.direction < 0) resetFlower()
         }
       })
 
-      timeline.to(path, {
-        strokeDashoffset: 0,
-        duration: 1,
-        ease: "none"
+      ScrollTrigger.create({
+        trigger: section,
+        start: "top top",
+        end: () =>
+          `+=${window.innerHeight * (window.innerWidth < 768 ? 1.65 : 2.1)}`,
+        pin: section,
+        invalidateOnRefresh: true,
+        anticipatePin: 1,
+        onUpdate: (self) => updateTextReveals(self.progress),
+        onRefresh: (self) => {
+          updateTextReveals(self.progress)
+          syncPinWidths()
+        }
       })
-      updateTextReveals(timeline.scrollTrigger?.progress ?? 0)
+      updateTextReveals(0)
     }, section)
 
     let resizeFrame: number | undefined
@@ -178,6 +197,7 @@ function useAboutScrollAnimation({
       if (resizeFrame !== undefined) {
         window.cancelAnimationFrame(resizeFrame)
       }
+      flowerTween?.kill()
       context.revert()
       section.style.maxInlineSize = originalMaxInlineSize
     }

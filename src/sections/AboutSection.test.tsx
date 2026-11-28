@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react"
 import { gsap } from "gsap"
+import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { mockMotionPreference } from "../test/mockMotionPreference"
 import AboutSection from "./AboutSection"
@@ -17,6 +18,7 @@ function setPathLength() {
 }
 
 afterEach(() => {
+  vi.restoreAllMocks()
   if (originalGetTotalLength) {
     Object.defineProperty(
       SVGElement.prototype,
@@ -56,14 +58,22 @@ describe("AboutSection", () => {
     expect(paths[0]?.getAttribute("d")?.match(/[Mm]/g)).toHaveLength(1)
   })
 
-  it("scrubs the illustration and reveals text at independent thresholds", () => {
+  it("draws the illustration automatically and reveals text at scroll thresholds", () => {
     mockMotionPreference(false)
     setPathLength()
 
-    const timeline = gsap.timeline({ paused: true })
-    const timelineTo = vi.spyOn(timeline, "to")
-    const timelineFactory = vi.spyOn(gsap, "timeline").mockReturnValue(timeline)
+    const scrollTriggerFactory = vi
+      .spyOn(ScrollTrigger, "create")
+      .mockReturnValue({} as ReturnType<typeof ScrollTrigger.create>)
     const textTweenFactory = vi.spyOn(gsap, "to")
+    const flowerTween = gsap.delayedCall(1000, () => {})
+    const killFlowerTween = vi.spyOn(flowerTween, "kill")
+    const setFactory = vi
+      .spyOn(gsap, "set")
+      .mockImplementation(() => flowerTween)
+    const flowerTweenFactory = vi
+      .spyOn(gsap, "fromTo")
+      .mockReturnValue(flowerTween as ReturnType<typeof gsap.fromTo>)
 
     const { container } = render(<AboutSection />)
     const section = container.querySelector("section")
@@ -80,21 +90,21 @@ describe("AboutSection", () => {
         "Enjoys learning independently, experimenting with new ideas and figuring things out by building them. :)"
       )
     ]
-    const timelineOptions = timelineFactory.mock.calls[0]?.[0]
+    const coverOptions = scrollTriggerFactory.mock.calls[0]?.[0]
+    const pinOptions = scrollTriggerFactory.mock.calls[1]?.[0]
 
-    expect(timelineOptions?.scrollTrigger).toMatchObject({
+    expect(coverOptions).toMatchObject({
+      trigger: section,
+      start: "top bottom",
+      end: "top top"
+    })
+    expect(pinOptions).toMatchObject({
       trigger: section,
       start: "top top",
       pin: section,
-      scrub: true
+      invalidateOnRefresh: true
     })
-    expect(timelineTo).toHaveBeenCalledTimes(1)
-    expect(timelineTo.mock.calls[0]?.[0]).toBe(path)
-    expect(timelineTo.mock.calls[0]?.[1]).toMatchObject({
-      strokeDashoffset: 0,
-      duration: 1,
-      ease: "none"
-    })
+    expect(flowerTweenFactory).not.toHaveBeenCalled()
 
     expect(textTweenFactory).toHaveBeenCalledTimes(4)
     expect(textTweenFactory.mock.calls.map(([target]) => target)).toEqual([
@@ -110,10 +120,10 @@ describe("AboutSection", () => {
       expect(vars).not.toHaveProperty("scrollTrigger")
     }
 
-    expect(timelineOptions?.scrollTrigger).toHaveProperty("onUpdate")
-    expect(timelineOptions?.scrollTrigger).toHaveProperty("onRefresh")
+    expect(pinOptions).toHaveProperty("onUpdate")
+    expect(pinOptions).toHaveProperty("onRefresh")
 
-    const scrollTriggerOptions = timelineOptions?.scrollTrigger
+    const scrollTriggerOptions = pinOptions
     if (
       !scrollTriggerOptions ||
       typeof scrollTriggerOptions !== "object" ||
@@ -122,6 +132,36 @@ describe("AboutSection", () => {
     ) {
       throw new Error("Expected ScrollTrigger refresh options")
     }
+
+    const coverTriggerOptions = coverOptions
+    if (
+      !coverTriggerOptions ||
+      typeof coverTriggerOptions !== "object" ||
+      !("onLeave" in coverTriggerOptions) ||
+      typeof coverTriggerOptions.onLeave !== "function" ||
+      !("onUpdate" in coverTriggerOptions) ||
+      typeof coverTriggerOptions.onUpdate !== "function"
+    ) {
+      throw new Error("Expected flower transition callbacks")
+    }
+
+    coverTriggerOptions.onLeave({} as ScrollTrigger)
+    const flowerCall = flowerTweenFactory.mock.calls[0]
+    expect(flowerCall?.[0]).toBe(path)
+    expect(flowerCall?.[1]).toEqual({ strokeDashoffset: 1200 })
+    expect(flowerCall?.[2]).toEqual({
+      strokeDashoffset: 0,
+      duration: 4.5,
+      ease: "power1.inOut"
+    })
+    coverTriggerOptions.onUpdate({
+      progress: 0,
+      direction: -1
+    } as ScrollTrigger)
+    expect(killFlowerTween).toHaveBeenCalledOnce()
+    const resetCall = setFactory.mock.calls.slice(-1)[0]
+    expect(resetCall?.[0]).toBe(path)
+    expect(resetCall?.[1]).toEqual({ strokeDashoffset: 1200 })
 
     const spacer = section?.parentElement
     const originalClientWidth = Object.getOwnPropertyDescriptor(
@@ -160,7 +200,5 @@ describe("AboutSection", () => {
         Reflect.deleteProperty(document.documentElement, "clientWidth")
       }
     }
-
-    timeline.kill()
   })
 })
