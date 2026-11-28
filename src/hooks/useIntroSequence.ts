@@ -1,5 +1,8 @@
 import { useLayoutEffect, useState, type RefObject } from "react"
 import { gsap } from "gsap"
+import { ScrollTrigger } from "gsap/ScrollTrigger"
+
+gsap.registerPlugin(ScrollTrigger)
 
 type IntroSequenceRefs = {
   heroRef: RefObject<HTMLElement | null>
@@ -18,6 +21,56 @@ function useIntroSequence({
     typeof window !== "undefined" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches
   const [isIntroComplete, setIntroComplete] = useState(prefersReducedMotion)
+
+  useLayoutEffect(() => {
+    if (prefersReducedMotion) return
+
+    if (isIntroComplete) {
+      const refreshFrame = window.requestAnimationFrame(() => {
+        ScrollTrigger.refresh()
+      })
+
+      return () => window.cancelAnimationFrame(refreshFrame)
+    }
+
+    const root = document.documentElement
+    const originalOverflowY = root.style.overflowY
+    root.style.overflowY = "scroll"
+    window.scrollTo(0, 0)
+
+    const preventScroll = (event: Event) => event.preventDefault()
+    const preventScrollKeys = (event: KeyboardEvent) => {
+      if (
+        [
+          "ArrowDown",
+          "ArrowUp",
+          "End",
+          "Home",
+          "PageDown",
+          "PageUp",
+          " "
+        ].includes(event.key)
+      ) {
+        event.preventDefault()
+      }
+    }
+    const keepPageAtTop = () => {
+      if (window.scrollY > 0) window.scrollTo(0, 0)
+    }
+
+    window.addEventListener("wheel", preventScroll, { passive: false })
+    window.addEventListener("touchmove", preventScroll, { passive: false })
+    window.addEventListener("keydown", preventScrollKeys)
+    window.addEventListener("scroll", keepPageAtTop)
+
+    return () => {
+      root.style.overflowY = originalOverflowY
+      window.removeEventListener("wheel", preventScroll)
+      window.removeEventListener("touchmove", preventScroll)
+      window.removeEventListener("keydown", preventScrollKeys)
+      window.removeEventListener("scroll", keepPageAtTop)
+    }
+  }, [isIntroComplete, prefersReducedMotion])
 
   useLayoutEffect(() => {
     const hero = heroRef.current

@@ -23,6 +23,7 @@
   font-family: var(--font-sans);
   color: var(--color-warm-ivory);
   background: var(--color-deep-slate);
+  scrollbar-gutter: stable;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;

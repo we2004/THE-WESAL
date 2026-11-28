@@ -1,8 +1,18 @@
-import { expect, it, vi } from "vitest"
-import { render, screen } from "@testing-library/react"
+import { afterEach, beforeEach, expect, it, vi } from "vitest"
+import { act, cleanup, render, screen } from "@testing-library/react"
 import { gsap } from "gsap"
+import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { mockMotionPreference } from "../test/mockMotionPreference"
 import IntroHero from "./IntroHero"
+
+beforeEach(() => {
+  vi.spyOn(window, "scrollTo").mockImplementation(() => {})
+})
+
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+})
 
 it("shows the editorial name and skips the opening for reduced motion", () => {
   mockMotionPreference(true)
@@ -13,6 +23,47 @@ it("shows the editorial name and skips the opening for reduced motion", () => {
   ).toBeInTheDocument()
   expect(screen.getByRole("link", { name: "Contact" })).toBeVisible()
   expect(screen.getByText("000")).not.toBeVisible()
+  expect(document.documentElement.style.overflowY).not.toBe("scroll")
+})
+
+it("locks scrolling until all intro tiles finish appearing", () => {
+  mockMotionPreference(false)
+  vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
+    callback(0)
+    return 1
+  })
+  vi.spyOn(ScrollTrigger, "refresh").mockImplementation(() => {})
+  const timeline = gsap.timeline({ paused: true })
+  const timelineTo = vi.spyOn(timeline, "to")
+  vi.spyOn(gsap, "timeline").mockReturnValue(timeline)
+
+  render(<IntroHero />)
+
+  expect(document.documentElement.style.overflowY).toBe("scroll")
+
+  const wheelEvent = new WheelEvent("wheel", { cancelable: true })
+  window.dispatchEvent(wheelEvent)
+  expect(wheelEvent.defaultPrevented).toBe(true)
+
+  const keyboardEvent = new KeyboardEvent("keydown", {
+    key: "PageDown",
+    cancelable: true
+  })
+  window.dispatchEvent(keyboardEvent)
+  expect(keyboardEvent.defaultPrevented).toBe(true)
+
+  const entranceTween = timelineTo.mock.calls[2]?.[1] as
+    { onComplete?: () => void } | undefined
+  if (typeof entranceTween?.onComplete !== "function") {
+    throw new Error("The tile entrance should signal intro completion")
+  }
+
+  const completeIntro = entranceTween.onComplete
+  act(() => completeIntro())
+  expect(document.documentElement.style.overflowY).toBe("")
+
+  expect(ScrollTrigger.refresh).toHaveBeenCalled()
+  timeline.kill()
 })
 
 it("fades the first name, last name, then breathing tiles", () => {
