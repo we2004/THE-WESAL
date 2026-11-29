@@ -74,3 +74,12 @@ body {
 .opening-curtain[hidden] {
   display: none;
 }
+
+@keyframes screenshot-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

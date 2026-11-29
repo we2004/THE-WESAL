@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react"
+import { useEffect, useRef, type TouchEvent } from "react"
 import { createPortal } from "react-dom"
 import type { Project } from "../../types/projects"
 
@@ -17,6 +17,7 @@ function ProjectLightbox({
 }: ProjectLightboxProps) {
   const dialogRef = useRef<HTMLDivElement>(null)
   const closeButtonRef = useRef<HTMLButtonElement>(null)
+  const touchStartX = useRef<number | null>(null)
   const screenshot = project.screenshots[screenshotIndex]
   const hasPrevious = screenshotIndex > 0
   const hasNext = screenshotIndex < project.screenshots.length - 1
@@ -78,14 +79,31 @@ function ProjectLightbox({
     return () => document.removeEventListener("keydown", handleKeyDown)
   }, [hasNext, hasPrevious, onClose, onNavigate])
 
+  const handleTouchStart = (event: TouchEvent<HTMLDivElement>) => {
+    touchStartX.current = event.changedTouches[0]?.clientX ?? null
+  }
+
+  const handleTouchEnd = (event: TouchEvent<HTMLDivElement>) => {
+    if (touchStartX.current === null) return
+    const endX = event.changedTouches[0]?.clientX
+    if (endX === undefined) return
+    const distance = endX - touchStartX.current
+    touchStartX.current = null
+    if (Math.abs(distance) < 40) return
+    if (distance > 0 && hasPrevious) onNavigate(-1)
+    if (distance < 0 && hasNext) onNavigate(1)
+  }
+
   if (!screenshot) return null
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] grid cursor-default place-items-center bg-earth-shadow/90 p-3 md:p-8"
+      className="fixed inset-0 z-[100] grid cursor-default place-items-center bg-deep-slate/95 p-3 md:p-8"
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose()
       }}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
     >
       <div
         ref={dialogRef}
@@ -96,44 +114,61 @@ function ProjectLightbox({
       >
         <button
           ref={closeButtonRef}
-          className="min-h-11 self-end rounded-sm bg-warm-ivory px-3 py-2 text-sm text-deep-slate transition-colors hover:bg-warm-earth focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-warm-ivory"
+          className="grid size-11 self-end place-items-center text-2xl leading-none text-warm-ivory transition-colors hover:text-warm-earth focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-warm-ivory"
           type="button"
           onClick={onClose}
+          aria-label="Close"
         >
-          Close
+          <span aria-hidden="true">×</span>
         </button>
-        <img
-          className="block max-h-[78svh] max-w-full object-contain"
-          src={screenshot.src}
-          alt={screenshot.altText}
-        />
-        {project.screenshots.length > 1 && (
-          <nav
-            className="flex min-h-11 items-center justify-center gap-[clamp(1rem,4vw,3rem)] text-xs text-warm-ivory"
-            aria-label="Screenshot navigation"
-          >
+        <div className="relative flex max-h-[78svh] w-full items-center justify-center">
+          {project.screenshots.length > 1 && (
             <button
-              className="min-h-11 px-3 py-2 transition-colors hover:text-warm-earth disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-warm-ivory"
+              className="absolute start-0 z-10 grid size-11 place-items-center text-3xl text-warm-ivory disabled:cursor-not-allowed disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-warm-ivory"
               type="button"
               onClick={() => onNavigate(-1)}
               disabled={!hasPrevious}
               aria-label="Previous image"
             >
-              Previous
+              <span
+                className="rtl:rotate-180"
+                aria-hidden="true"
+              >
+                ←
+              </span>
             </button>
-            <p className="m-0 tabular-nums">
-              {screenshotIndex + 1} / {project.screenshots.length}
-            </p>
+          )}
+          <img
+            key={screenshot.src}
+            className="block max-h-[78svh] max-w-[86vw] object-contain animate-[screenshot-fade_180ms_ease-out]"
+            src={screenshot.src}
+            alt={screenshot.altText}
+          />
+          {project.screenshots.length > 1 && (
             <button
-              className="min-h-11 px-3 py-2 transition-colors hover:text-warm-earth disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-warm-ivory"
+              className="absolute end-0 z-10 grid size-11 place-items-center text-3xl text-warm-ivory disabled:cursor-not-allowed disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-warm-ivory"
               type="button"
               onClick={() => onNavigate(1)}
               disabled={!hasNext}
               aria-label="Next image"
             >
-              Next
+              <span
+                className="rtl:rotate-180"
+                aria-hidden="true"
+              >
+                →
+              </span>
             </button>
-          </nav>
+          )}
+        </div>
+        {project.screenshots.length > 1 && (
+          <p
+            className="m-0 tabular-nums text-xs text-warm-ivory"
+            aria-live="polite"
+          >
+            {String(screenshotIndex + 1).padStart(2, "0")} /{" "}
+            {String(project.screenshots.length).padStart(2, "0")}
+          </p>
         )}
       </div>
     </div>,
