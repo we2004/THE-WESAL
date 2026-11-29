@@ -7,7 +7,9 @@ import {
 import GrainOverlay from "../components/GrainOverlay"
 import ProjectLightbox from "../components/projects/ProjectLightbox"
 import ProjectShowcaseCard from "../components/projects/ProjectShowcaseCard"
+import ProjectsButterflies from "../components/projects/ProjectsButterflies"
 import usePinnedProjectTrack from "../hooks/usePinnedProjectTrack"
+import useProjectsEntranceAnimation from "../hooks/useProjectsEntranceAnimation"
 import { projects } from "../data/projects"
 import type { Project } from "../types/projects"
 
@@ -25,6 +27,12 @@ function ProjectsSection() {
   const sectionRef = useRef<HTMLElement>(null)
   const viewportRef = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
+  const markerRef = useRef<HTMLParagraphElement>(null)
+  const wesalRef = useRef<HTMLSpanElement>(null)
+  const builtRef = useRef<HTMLSpanElement>(null)
+  const progressRef = useRef<HTMLElement>(null)
+  const topButterflyRef = useRef<SVGPathElement>(null)
+  const bottomButterflyRef = useRef<SVGPathElement>(null)
   const [openImage, setOpenImage] = useState<OpenImage | null>(null)
   const [cursorPosition, setCursorPosition] = useState<CursorPosition | null>(
     null
@@ -53,6 +61,17 @@ function ProjectsSection() {
       viewportRef,
       trackRef
     })
+
+  useProjectsEntranceAnimation({
+    bottomButterflyRef,
+    builtRef,
+    markerRef,
+    progressRef,
+    sectionRef,
+    topButterflyRef,
+    trackRef,
+    wesalRef
+  })
 
   const handleScreenshotPointerEnter = (
     event: ReactPointerEvent<HTMLButtonElement>
@@ -90,23 +109,38 @@ function ProjectsSection() {
           numOctaves={2}
         />
 
+        <ProjectsButterflies
+          bottomPathRef={bottomButterflyRef}
+          topPathRef={topButterflyRef}
+        />
+
         <header className="absolute inset-x-0 top-0 z-30 mx-auto max-w-[112rem] px-4 pt-[4.5svh] xs:px-6 md:px-8 xl:px-12 2xl:px-16">
           <div className="relative min-w-0">
-            <p className="m-0 text-[clamp(0.625rem,0.8vw,0.875rem)] font-light tracking-[0.16em]">
+            <p
+              ref={markerRef}
+              className="m-0 text-[clamp(0.625rem,0.8vw,0.875rem)] font-light tracking-[0.16em]"
+            >
               //02
             </p>
             <h2
               id="projects-title"
+              aria-label="WESAL BUILT"
               className="mt-[0.12em] whitespace-nowrap font-display text-[clamp(2rem,7.8vw,7.5rem)] leading-[0.82] tracking-[-0.085em]"
             >
-              WESAL <span className="text-warm-ivory">BUILT</span>
+              <span ref={wesalRef}>WESAL</span>{" "}
+              <span
+                ref={builtRef}
+                className="text-warm-ivory"
+              >
+                BUILT
+              </span>
             </h2>
           </div>
         </header>
 
         <div
           ref={trackRef}
-          className="absolute start-0 top-[clamp(7rem,20svh,9.5rem)] flex w-max items-center gap-[clamp(0.75rem,1.3vw,1.25rem)] will-change-transform md:top-[clamp(9.5rem,31svh,16rem)]"
+          className="absolute start-0 top-[clamp(7rem,20svh,9.5rem)] z-10 flex w-max items-center gap-[clamp(0.75rem,1.3vw,1.25rem)] will-change-transform md:top-[clamp(9.5rem,31svh,16rem)]"
         >
           {projects.map((project, index) => (
             <ProjectShowcaseCard
@@ -129,6 +163,7 @@ function ProjectsSection() {
         </div>
 
         <nav
+          ref={progressRef}
           className="absolute bottom-[4svh] start-1/2 z-30 flex -translate-x-1/2 items-center gap-2"
           aria-label="Project progress"
         >

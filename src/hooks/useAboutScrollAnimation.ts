@@ -34,6 +34,16 @@ function useAboutScrollAnimation({
     let flowerTween: gsap.core.Tween | undefined
 
     const syncPinWidths = () => syncPinnedSectionWidth(section)
+    const getRevealDistance = () =>
+      window.innerHeight * (window.innerWidth < 768 ? 1.65 : 2.1)
+    const getReadingDistance = () => window.innerHeight * 0.45
+    const getCoverTransitionDistance = () => window.innerHeight
+    const getPinDistance = () =>
+      getRevealDistance() * 0.9 +
+      getReadingDistance() +
+      getCoverTransitionDistance()
+    const getRevealProgress = (progress: number) =>
+      Math.min(1, (progress * getPinDistance()) / getRevealDistance())
 
     const context = gsap.context(() => {
       if (prefersReducedMotion) {
@@ -92,7 +102,7 @@ function useAboutScrollAnimation({
           })
         },
         {
-          threshold: 0.72,
+          threshold: 0.9,
           isVisible: false,
           animation: gsap.to(paragraphs[2], {
             opacity: 1,
@@ -149,14 +159,13 @@ function useAboutScrollAnimation({
       ScrollTrigger.create({
         trigger: section,
         start: "top top",
-        end: () =>
-          `+=${window.innerHeight * (window.innerWidth < 768 ? 1.65 : 2.1)}`,
+        end: () => `+=${getPinDistance()}`,
         pin: section,
         invalidateOnRefresh: true,
         anticipatePin: 1,
-        onUpdate: (self) => updateTextReveals(self.progress),
+        onUpdate: (self) => updateTextReveals(getRevealProgress(self.progress)),
         onRefresh: (self) => {
-          updateTextReveals(self.progress)
+          updateTextReveals(getRevealProgress(self.progress))
           syncPinWidths()
         }
       })

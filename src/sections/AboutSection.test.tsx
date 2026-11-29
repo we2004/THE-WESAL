@@ -128,10 +128,41 @@ describe("AboutSection", () => {
       !scrollTriggerOptions ||
       typeof scrollTriggerOptions !== "object" ||
       !("onRefresh" in scrollTriggerOptions) ||
-      typeof scrollTriggerOptions.onRefresh !== "function"
+      typeof scrollTriggerOptions.onRefresh !== "function" ||
+      !("onUpdate" in scrollTriggerOptions) ||
+      typeof scrollTriggerOptions.onUpdate !== "function"
     ) {
       throw new Error("Expected ScrollTrigger refresh options")
     }
+
+    const pinEnd = pinOptions?.end
+    if (typeof pinEnd !== "function") {
+      throw new Error("Expected a calculated About pin distance")
+    }
+
+    const revealDistance =
+      window.innerHeight * (window.innerWidth < 768 ? 1.65 : 2.1)
+    const readingDistance = window.innerHeight * 0.45
+    const coverTransitionDistance = window.innerHeight
+    const pinDistance =
+      revealDistance * 0.9 + readingDistance + coverTransitionDistance
+    expect(pinEnd({} as ScrollTrigger)).toBe(`+=${pinDistance}`)
+
+    const finalParagraphTween = textTweenFactory.mock.results[3]?.value
+    if (!finalParagraphTween) {
+      throw new Error("Expected the final paragraph reveal animation")
+    }
+    const playFinalParagraph = vi
+      .spyOn(finalParagraphTween, "play")
+      .mockImplementation(() => finalParagraphTween)
+    scrollTriggerOptions.onUpdate({
+      progress: (0.82 * revealDistance) / pinDistance
+    } as Parameters<typeof scrollTriggerOptions.onUpdate>[0])
+    expect(playFinalParagraph).not.toHaveBeenCalled()
+    scrollTriggerOptions.onUpdate({
+      progress: (0.91 * revealDistance) / pinDistance
+    } as Parameters<typeof scrollTriggerOptions.onUpdate>[0])
+    expect(playFinalParagraph).toHaveBeenCalledOnce()
 
     const coverTriggerOptions = coverOptions
     if (

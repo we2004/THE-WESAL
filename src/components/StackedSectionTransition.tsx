@@ -1,5 +1,4 @@
 import type { ReactNode } from "react"
-import "./StackedSectionTransition.css"
 
 type StackedSectionTransitionProps = {
   outgoing: ReactNode
@@ -18,7 +17,7 @@ function StackedSectionTransition({
         {outgoing}
       </div>
       <div
-        className={`relative z-10${coverAfterOutgoingAnimation ? " stacked-incoming-after-pin" : ""}`}
+        className={`relative z-10${coverAfterOutgoingAnimation ? " motion-safe:-mt-[100svh]" : ""}`}
       >
         {incoming}
       </div>

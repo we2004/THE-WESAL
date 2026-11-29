@@ -1,13 +1,33 @@
 import { fireEvent, render, screen, within } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import { mockMotionPreference } from "../test/mockMotionPreference"
 import ProjectsSection from "./ProjectsSection"
 
+const originalGetTotalLength = Object.getOwnPropertyDescriptor(
+  SVGElement.prototype,
+  "getTotalLength"
+)
+
 beforeEach(() => {
+  mockMotionPreference(true)
   vi.spyOn(window, "scrollTo").mockImplementation(() => {})
+  Object.defineProperty(SVGElement.prototype, "getTotalLength", {
+    configurable: true,
+    value: () => 400
+  })
 })
 
 afterEach(() => {
   vi.restoreAllMocks()
+  if (originalGetTotalLength) {
+    Object.defineProperty(
+      SVGElement.prototype,
+      "getTotalLength",
+      originalGetTotalLength
+    )
+  } else {
+    Reflect.deleteProperty(SVGElement.prototype, "getTotalLength")
+  }
   document.documentElement.style.overflow = ""
   document.body.style.overflow = ""
 })
@@ -25,6 +45,16 @@ describe("ProjectsSection", () => {
     expect(
       screen.getByRole("navigation", { name: "Project progress" })
     ).toBeVisible()
+    const butterflyPaths = screen
+      .getByRole("region", {
+        name: "Project showcase. Use arrow keys to navigate."
+      })
+      .querySelectorAll('svg[aria-hidden="true"] path')
+    expect(butterflyPaths).toHaveLength(2)
+    for (const path of butterflyPaths) {
+      expect(path.getAttribute("fill")).toBe("none")
+      expect(path.getAttribute("d")?.match(/[Mm]/g)).toHaveLength(1)
+    }
     expect(screen.getByRole("heading", { name: "MeProject" })).toBeVisible()
     const meProjectLinks = screen.getByRole("navigation", {
       name: "MeProject links"
