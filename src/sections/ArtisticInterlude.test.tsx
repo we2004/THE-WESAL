@@ -53,7 +53,7 @@ describe("ArtisticInterlude", () => {
     const flowers = container.querySelectorAll("svg[aria-hidden=true] path")
 
     expect(words).toHaveLength(7)
-    expect(flowers).toHaveLength(9)
+    expect(flowers).toHaveLength(12)
     for (const word of words) {
       expect(word).toHaveStyle({ opacity: "0.15" })
     }
