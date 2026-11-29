@@ -1,6 +1,11 @@
 import { fireEvent, render, screen, within } from "@testing-library/react"
-import { describe, expect, it } from "vitest"
+import { beforeEach, describe, expect, it } from "vitest"
+import { mockMotionPreference } from "../test/mockMotionPreference"
 import ProjectsSection from "./ProjectsSection"
+
+beforeEach(() => {
+  mockMotionPreference(true)
+})
 
 describe("ProjectsSection", () => {
   it("renders all project posters and their complete visible information", () => {

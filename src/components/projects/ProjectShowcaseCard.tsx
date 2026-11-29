@@ -1,4 +1,5 @@
 import { useState, type PointerEvent as ReactPointerEvent } from "react"
+import { createPortal } from "react-dom"
 import type { Project } from "../../types/projects"
 
 type ProjectShowcaseCardProps = {
@@ -14,20 +15,20 @@ type CursorPosition = {
 }
 
 const posterStyles = [
-  "bg-warm-ivory text-deep-slate md:rotate-[-1deg]",
-  "bg-deep-slate text-warm-ivory md:mt-5 md:rotate-[1deg]",
-  "bg-warm-earth text-deep-slate md:rotate-[-0.75deg]"
+  "bg-deep-slate text-warm-ivory md:rotate-[-1deg] md:transition-transform md:duration-300 md:ease-out md:hover:rotate-0 md:focus-within:rotate-0",
+  "bg-warm-ivory text-deep-slate md:mt-5 md:rotate-[1deg] md:transition-transform md:duration-300 md:ease-out md:hover:rotate-0 md:focus-within:rotate-0",
+  "bg-warm-earth text-deep-slate md:rotate-[-0.75deg] md:transition-transform md:duration-300 md:ease-out md:hover:rotate-0 md:focus-within:rotate-0"
 ]
 
 const accentStyles = [
-  "text-burnt-ochre",
   "text-dusty-blue",
+  "text-burnt-ochre",
   "text-deep-slate/70"
 ]
 
 const dividerStyles = [
-  "border-deep-slate/20",
   "border-warm-ivory/25",
+  "border-deep-slate/20",
   "border-deep-slate/25"
 ]
 
@@ -59,102 +60,113 @@ function ProjectShowcaseCard({
       : "VIEW IMAGE"
 
   return (
-    <article
-      data-project-card
-      className={`relative flex min-h-[33rem] w-full flex-col overflow-hidden rounded-none px-5 py-5 xs:px-6 md:min-h-[clamp(27rem,57svh,34rem)] md:px-[clamp(1.25rem,1.7vw,2rem)] md:py-[clamp(1.25rem,1.8vw,1.75rem)] ${posterStyles[index]}`}
-      aria-labelledby={`project-title-${project.id}`}
-    >
-      <p
-        className={`m-0 text-[0.58rem] font-medium uppercase tracking-[0.12em] ${accentStyles[index]}`}
+    <>
+      <article
+        data-project-card
+        className={`relative flex min-h-[33rem] w-full flex-col overflow-hidden rounded-none px-5 py-5 xs:px-6 md:min-h-[clamp(27rem,57svh,34rem)] md:px-[clamp(1.25rem,1.7vw,2rem)] md:py-[clamp(1.25rem,1.8vw,1.75rem)] ${posterStyles[index]}`}
+        aria-labelledby={`project-title-${project.id}`}
       >
-        {number} <span className="mx-1 opacity-40">/</span>
-        {project.category}
-      </p>
-
-      <h3
-        id={`project-title-${project.id}`}
-        className="mt-3 font-display text-[clamp(1.85rem,3.2vw,3.25rem)] leading-[0.86] tracking-[-0.055em]"
-      >
-        {project.title}
-      </h3>
-
-      <div className="mt-4 overflow-hidden bg-earth-shadow/5 md:mt-[clamp(1rem,1.8svh,1.35rem)]">
-        <button
-          type="button"
-          className="relative block w-full cursor-none overflow-hidden p-0 text-start"
-          aria-label={`Open ${project.title} screenshot gallery`}
-          onClick={() => onOpenScreenshot(project, 0)}
-          onPointerEnter={handlePointerEnter}
-          onPointerMove={handlePointerMove}
-          onPointerLeave={() => setCursorPosition(null)}
+        <p
+          className={`m-0 text-[0.58rem] font-medium uppercase tracking-[0.12em] ${accentStyles[index]}`}
         >
-          <img
-            className="block h-auto w-full object-cover"
-            src={screenshot.src}
-            alt={screenshot.altText}
-            loading="lazy"
-            decoding="async"
-          />
-          {cursorPosition && (
-            <span
-              className="pointer-events-none fixed z-50 bg-deep-slate px-2.5 py-1.5 text-[0.65rem] font-medium tracking-[0.12em] text-warm-ivory"
-              aria-hidden="true"
-              style={{
-                transform: `translate3d(${cursorPosition.x}px, ${cursorPosition.y}px, 0) translate(-50%, -50%)`
-              }}
-            >
-              {cursorLabel}
-            </span>
-          )}
-        </button>
-      </div>
-
-      <p className="mt-4 text-[0.72rem] leading-[1.42] opacity-75 md:mt-[clamp(0.75rem,1.35svh,1.15rem)] md:text-[clamp(0.72rem,0.78vw,0.86rem)]">
-        {project.description}
-      </p>
-
-      <div className={`mt-4 border-t pt-3 md:mt-auto ${dividerStyles[index]}`}>
-        <p className="m-0 text-[0.54rem] font-medium uppercase leading-[1.5] tracking-[0.055em] opacity-70 md:text-[clamp(0.52rem,0.58vw,0.66rem)]">
-          {project.technologies.join(" / ")}
+          {number} <span className="mx-1 opacity-40">/</span>
+          {project.category}
         </p>
-      </div>
 
-      {(project.githubUrl || project.liveDemoUrl || project.projectPageUrl) && (
-        <nav
-          className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1"
-          aria-label={`${project.title} links`}
+        <h3
+          id={`project-title-${project.id}`}
+          className="mt-3 font-display text-[clamp(1.85rem,3.2vw,3.25rem)] leading-[0.86] tracking-[-0.055em]"
         >
-          {project.githubUrl && (
-            <a
-              className="inline-flex min-h-11 items-center gap-1 text-[0.68rem] font-bold uppercase tracking-[0.06em] underline decoration-current underline-offset-4 md:min-h-8 md:text-[0.72rem]"
-              href={project.githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              GitHub <span aria-hidden="true">↗</span>
-            </a>
-          )}
-          {project.liveDemoUrl && (
-            <a
-              className="inline-flex min-h-11 items-center gap-1 text-[0.68rem] font-bold uppercase tracking-[0.06em] underline decoration-current underline-offset-4 md:min-h-8 md:text-[0.72rem]"
-              href={project.liveDemoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Live Demo <span aria-hidden="true">↗</span>
-            </a>
-          )}
-          {project.projectPageUrl && (
-            <a
-              className="inline-flex min-h-11 items-center gap-1 text-[0.68rem] font-bold uppercase tracking-[0.06em] underline decoration-current underline-offset-4 md:min-h-8 md:text-[0.72rem]"
-              href={project.projectPageUrl}
-            >
-              View More <span aria-hidden="true">↗</span>
-            </a>
-          )}
-        </nav>
-      )}
-    </article>
+          {project.title}
+        </h3>
+
+        <div className="mt-4 overflow-hidden bg-earth-shadow/5 md:mt-[clamp(1rem,1.8svh,1.35rem)]">
+          <button
+            type="button"
+            className={`relative block w-full overflow-hidden p-0 text-start ${cursorPosition ? "cursor-none" : "cursor-pointer"}`}
+            aria-label={`Open ${project.title} screenshot gallery`}
+            onClick={() => {
+              setCursorPosition(null)
+              onOpenScreenshot(project, 0)
+            }}
+            onPointerEnter={handlePointerEnter}
+            onPointerMove={handlePointerMove}
+            onPointerLeave={() => setCursorPosition(null)}
+          >
+            <img
+              className="block h-auto w-full object-cover"
+              src={screenshot.src}
+              alt={screenshot.altText}
+              loading="lazy"
+              decoding="async"
+            />
+          </button>
+        </div>
+
+        <p className="mt-4 text-[0.72rem] leading-[1.42] opacity-75 md:mt-[clamp(0.75rem,1.35svh,1.15rem)] md:text-[clamp(0.72rem,0.78vw,0.86rem)]">
+          {project.description}
+        </p>
+
+        <div
+          className={`mt-4 border-t pt-3 md:mt-auto ${dividerStyles[index]}`}
+        >
+          <p className="m-0 text-[0.54rem] font-medium uppercase leading-[1.5] tracking-[0.055em] opacity-70 md:text-[clamp(0.52rem,0.58vw,0.66rem)]">
+            {project.technologies.join(" / ")}
+          </p>
+        </div>
+
+        {(project.githubUrl ||
+          project.liveDemoUrl ||
+          project.projectPageUrl) && (
+          <nav
+            className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1"
+            aria-label={`${project.title} links`}
+          >
+            {project.githubUrl && (
+              <a
+                className="inline-flex min-h-11 items-center gap-1 text-[0.68rem] font-bold uppercase tracking-[0.06em] underline decoration-current underline-offset-4 md:min-h-8 md:text-[0.72rem]"
+                href={project.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                GitHub <span aria-hidden="true">↗</span>
+              </a>
+            )}
+            {project.liveDemoUrl && (
+              <a
+                className="inline-flex min-h-11 items-center gap-1 text-[0.68rem] font-bold uppercase tracking-[0.06em] underline decoration-current underline-offset-4 md:min-h-8 md:text-[0.72rem]"
+                href={project.liveDemoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Live Demo <span aria-hidden="true">↗</span>
+              </a>
+            )}
+            {project.projectPageUrl && (
+              <a
+                className="inline-flex min-h-11 items-center gap-1 text-[0.68rem] font-bold uppercase tracking-[0.06em] underline decoration-current underline-offset-4 md:min-h-8 md:text-[0.72rem]"
+                href={project.projectPageUrl}
+              >
+                View More <span aria-hidden="true">↗</span>
+              </a>
+            )}
+          </nav>
+        )}
+      </article>
+      {cursorPosition &&
+        createPortal(
+          <span
+            className="pointer-events-none fixed start-0 top-0 z-[110] bg-deep-slate px-2.5 py-1.5 text-[0.65rem] font-medium tracking-[0.12em] text-warm-ivory"
+            aria-hidden="true"
+            style={{
+              transform: `translate3d(${cursorPosition.x}px, ${cursorPosition.y}px, 0) translate(-50%, -50%)`
+            }}
+          >
+            {cursorLabel}
+          </span>,
+          document.body
+        )}
+    </>
   )
 }
 
