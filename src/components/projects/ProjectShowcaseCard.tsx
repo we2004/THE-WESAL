@@ -37,27 +37,27 @@ function ProjectShowcaseCard({
   return (
     <article
       data-project-card
-      className="grid h-[clamp(22rem,72svh,36rem)] w-[88vw] shrink-0 grid-cols-1 grid-rows-[minmax(0,1fr)_minmax(7rem,0.72fr)] overflow-hidden rounded-xl bg-warm-ivory text-deep-slate md:h-[clamp(15rem,55svh,35rem)] md:w-[82vw] md:max-w-[76rem] md:grid-cols-[minmax(14rem,0.42fr)_minmax(0,0.58fr)] md:grid-rows-1"
+      className="grid h-[clamp(18rem,58svh,30rem)] w-[82vw] shrink-0 grid-cols-1 grid-rows-[minmax(0,1fr)_minmax(6.5rem,0.72fr)] overflow-hidden rounded-xl bg-warm-ivory text-deep-slate md:h-[clamp(13rem,44svh,29rem)] md:w-[68vw] md:max-w-[56rem] md:grid-cols-[minmax(12rem,0.42fr)_minmax(0,0.58fr)] md:grid-rows-1"
       aria-labelledby={`project-title-${project.id}`}
       aria-current={isActive ? "true" : undefined}
     >
-      <div className="flex min-w-0 flex-col justify-center px-4 py-3 xs:px-5 md:px-[clamp(1.25rem,3vw,3.5rem)] md:py-5">
-        <p className="m-0 text-[0.58rem] font-medium uppercase tracking-[0.15em] text-burnt-ochre md:text-[0.68rem]">
+      <div className="flex min-w-0 flex-col justify-center px-4 py-3 xs:px-5 md:px-[clamp(1.125rem,2.25vw,2.5rem)] md:py-4">
+        <p className="m-0 text-[0.56rem] font-medium uppercase tracking-[0.15em] text-burnt-ochre md:text-[0.58rem]">
           {number}
           <span className="mx-2 opacity-40">/</span>
           {project.category}
         </p>
         <h3
           id={`project-title-${project.id}`}
-          className="mt-3 font-display text-[clamp(2rem,4.6vw,5rem)] leading-[0.9] tracking-[-0.065em] md:mt-4"
+          className="mt-2.5 font-display text-[clamp(1.8rem,4vw,4.2rem)] leading-[0.9] tracking-[-0.065em] md:mt-3"
         >
           {project.title}
         </h3>
-        <p className="mt-4 max-w-[32rem] text-[0.72rem] leading-relaxed text-deep-slate/75 md:mt-[clamp(1rem,1.8vw,1.75rem)] md:text-sm">
+        <p className="mt-3 max-w-[28rem] text-[0.68rem] leading-[1.45] text-deep-slate/75 md:mt-[clamp(0.75rem,1.45vw,1.25rem)] md:text-[0.78rem]">
           {project.description}
         </p>
-        <div className="mt-4 border-t border-deep-slate/20 pt-3 md:mt-5 md:pt-4">
-          <p className="m-0 text-[0.56rem] font-medium uppercase leading-relaxed tracking-[0.055em] text-deep-slate/70 md:text-[0.68rem] md:tracking-[0.07em]">
+        <div className="mt-3 border-t border-deep-slate/20 pt-2.5 md:mt-4 md:pt-3">
+          <p className="m-0 text-[0.54rem] font-medium uppercase leading-[1.45] tracking-[0.055em] text-deep-slate/70 md:text-[0.58rem] md:tracking-[0.07em]">
             {project.technologies.join(" / ")}
           </p>
         </div>
@@ -65,12 +65,12 @@ function ProjectShowcaseCard({
           project.liveDemoUrl ||
           project.projectPageUrl) && (
           <nav
-            className="mt-3 flex flex-wrap items-center gap-x-4 md:mt-5"
+            className="mt-2.5 flex flex-wrap items-center gap-x-3 md:mt-3"
             aria-label={`${project.title} links`}
           >
             {project.githubUrl && (
               <a
-                className="inline-flex min-h-11 items-center gap-1 text-[0.72rem] font-bold uppercase tracking-[0.08em] text-deep-slate underline decoration-burnt-ochre underline-offset-4 transition-colors hover:text-burnt-ochre focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burnt-ochre md:text-sm"
+                className="inline-flex min-h-11 items-center gap-1 text-[0.68rem] font-bold uppercase tracking-[0.08em] text-deep-slate underline decoration-burnt-ochre underline-offset-4 transition-colors hover:text-burnt-ochre focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burnt-ochre md:min-h-9 md:text-[0.72rem]"
                 href={project.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -80,7 +80,7 @@ function ProjectShowcaseCard({
             )}
             {project.liveDemoUrl && (
               <a
-                className="inline-flex min-h-11 items-center gap-1 text-[0.72rem] font-bold uppercase tracking-[0.08em] text-deep-slate underline decoration-burnt-ochre underline-offset-4 transition-colors hover:text-burnt-ochre focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burnt-ochre md:text-sm"
+                className="inline-flex min-h-11 items-center gap-1 text-[0.68rem] font-bold uppercase tracking-[0.08em] text-deep-slate underline decoration-burnt-ochre underline-offset-4 transition-colors hover:text-burnt-ochre focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burnt-ochre md:min-h-9 md:text-[0.72rem]"
                 href={project.liveDemoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -90,7 +90,7 @@ function ProjectShowcaseCard({
             )}
             {project.projectPageUrl && (
               <a
-                className="inline-flex min-h-11 items-center gap-1 text-[0.72rem] font-bold uppercase tracking-[0.08em] text-deep-slate underline decoration-burnt-ochre underline-offset-4 transition-colors hover:text-burnt-ochre focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burnt-ochre md:text-sm"
+                className="inline-flex min-h-11 items-center gap-1 text-[0.68rem] font-bold uppercase tracking-[0.08em] text-deep-slate underline decoration-burnt-ochre underline-offset-4 transition-colors hover:text-burnt-ochre focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burnt-ochre md:min-h-9 md:text-[0.72rem]"
                 href={project.projectPageUrl}
               >
                 View More <span aria-hidden="true">↗</span>
@@ -100,7 +100,7 @@ function ProjectShowcaseCard({
         )}
       </div>
 
-      <div className="flex min-h-0 min-w-0 flex-col items-center justify-center px-3 pb-2 md:px-[clamp(0.75rem,1.5vw,1.5rem)] md:py-3">
+      <div className="flex min-h-0 min-w-0 flex-col items-center justify-center px-3 pb-2 md:px-[clamp(0.75rem,1.25vw,1.25rem)] md:py-3">
         <div className="flex max-h-full w-fit max-w-full flex-col items-end">
           <button
             className="group relative inline-flex max-h-full max-w-full cursor-none items-center justify-center overflow-hidden rounded-sm border-3 border-burnt-ochre bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burnt-ochre"
@@ -112,7 +112,7 @@ function ProjectShowcaseCard({
             onPointerLeave={onScreenshotPointerLeave}
           >
             <img
-              className="block h-auto max-h-[34svh] max-w-full object-contain md:max-h-[38svh]"
+              className="block h-auto max-h-[28svh] max-w-full object-contain md:max-h-[30svh]"
               src={screenshot.src}
               alt={screenshot.altText}
               loading="lazy"
@@ -122,11 +122,11 @@ function ProjectShowcaseCard({
 
           {hasMultipleScreenshots && (
             <nav
-              className="mt-1 flex min-h-11 w-full shrink-0 items-center justify-end gap-1 text-[0.62rem] tabular-nums text-deep-slate/75 md:min-h-9 md:text-xs"
+              className="mt-1 flex min-h-11 w-full shrink-0 items-center justify-end gap-1 text-[0.58rem] tabular-nums text-deep-slate/75 md:min-h-8 md:text-[0.68rem]"
               aria-label={`${project.title} screenshot navigation`}
             >
               <button
-                className="grid size-11 place-items-center rounded transition-colors hover:bg-warm-earth/20 disabled:cursor-not-allowed disabled:opacity-40 md:size-9"
+                className="grid size-11 place-items-center rounded transition-colors hover:bg-warm-earth/20 disabled:cursor-not-allowed disabled:opacity-40 md:size-8"
                 type="button"
                 aria-label={`Previous ${project.title} screenshot`}
                 disabled={screenshotIndex === 0}
@@ -144,7 +144,7 @@ function ProjectShowcaseCard({
                 {String(project.screenshots.length).padStart(2, "0")}
               </span>
               <button
-                className="grid size-11 place-items-center rounded transition-colors hover:bg-warm-earth/20 disabled:cursor-not-allowed disabled:opacity-40 md:size-9"
+                className="grid size-11 place-items-center rounded transition-colors hover:bg-warm-earth/20 disabled:cursor-not-allowed disabled:opacity-40 md:size-8"
                 type="button"
                 aria-label={`Next ${project.title} screenshot`}
                 disabled={screenshotIndex === project.screenshots.length - 1}
