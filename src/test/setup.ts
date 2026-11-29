@@ -33,6 +33,17 @@ Object.defineProperty(window, "matchMedia", {
   })
 })
 
+class TestResizeObserver implements ResizeObserver {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+
+Object.defineProperty(window, "ResizeObserver", {
+  configurable: true,
+  value: TestResizeObserver
+})
+
 afterEach(() => {
   cleanup()
 })

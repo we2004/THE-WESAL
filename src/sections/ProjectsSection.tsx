@@ -2,7 +2,6 @@ import { useCallback, useRef, useState } from "react"
 import GrainOverlay from "../components/GrainOverlay"
 import ProjectShowcaseCard from "../components/projects/ProjectShowcaseCard"
 import ProjectLightbox from "../components/projects/ProjectLightbox"
-import { useSectionStep } from "../hooks/useSectionNavigation"
 import useProjectsEntranceAnimation from "../hooks/useProjectsEntranceAnimation"
 import { projects } from "../data/projects"
 import type { Project } from "../types/projects"
@@ -10,6 +9,7 @@ import type { Project } from "../types/projects"
 type OpenImage = {
   project: Project
   screenshotIndex: number
+  restoreScrollY: number
 }
 
 function ProjectsSection() {
@@ -41,8 +41,6 @@ function ProjectsSection() {
     builtRef,
     posterRefs
   })
-
-  useSectionStep(() => openImage !== null)
 
   return (
     <section
@@ -93,7 +91,11 @@ function ProjectsSection() {
                 number={String(index + 1).padStart(3, "0")}
                 index={index}
                 onOpenScreenshot={(project, screenshotIndex) =>
-                  setOpenImage({ project, screenshotIndex })
+                  setOpenImage({
+                    project,
+                    screenshotIndex,
+                    restoreScrollY: window.scrollY
+                  })
                 }
               />
             </div>
@@ -106,6 +108,7 @@ function ProjectsSection() {
             screenshotIndex={openImage.screenshotIndex}
             onClose={handleCloseLightbox}
             onNavigate={handleNavigateLightbox}
+            restoreScrollY={openImage.restoreScrollY}
           />
         )}
       </div>

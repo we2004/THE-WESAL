@@ -11,6 +11,7 @@ import {
   SectionNavigationContext,
   type SectionStep
 } from "../hooks/useSectionNavigation"
+import { startSmoothScroll } from "../hooks/useSmoothScroll"
 
 type StackedSectionTransitionProps = {
   sections: { id: string; content: ReactNode }[]
@@ -23,6 +24,7 @@ function StackedSectionTransition({ sections }: StackedSectionTransitionProps) {
   const pendingRef = useRef<number | null>(null)
   const [active, setActive] = useState(0)
   const [destination, setDestination] = useState<number | null>(null)
+  const [flow, setFlow] = useState(false)
 
   const register = useCallback(
     (index: number, handler: (step: SectionStep) => boolean) => {
@@ -36,23 +38,11 @@ function StackedSectionTransition({ sections }: StackedSectionTransitionProps) {
 
   const step = useCallback(
     (input: SectionStep) => {
+      if (flow) return
       if (pendingRef.current !== null) return
       const index = activeRef.current
       if (handlers.current.get(index)?.(input) || input.axis !== "vertical")
         return
-
-      const panel = panels.current[index]
-      if (panel) {
-        const maxScroll = panel.scrollHeight - panel.clientHeight
-        const canScroll =
-          input.direction > 0
-            ? panel.scrollTop < maxScroll - 1
-            : panel.scrollTop > 1
-        if (canScroll) {
-          panel.scrollBy(0, input.direction * panel.clientHeight * 0.8)
-          return
-        }
-      }
 
       const next = index + input.direction
       if (next < 0 || next >= sections.length) return
@@ -60,11 +50,17 @@ function StackedSectionTransition({ sections }: StackedSectionTransitionProps) {
       pendingRef.current = next
       setDestination(next)
     },
-    [sections.length]
+    [flow, sections.length]
   )
 
   const isTransitioning = useCallback(() => pendingRef.current !== null, [])
-  useSectionGesture(step, isTransitioning)
+  useSectionGesture(step, isTransitioning, !flow)
+
+  useLayoutEffect(() => {
+    if (!flow) return
+    startSmoothScroll()
+    window.scrollTo(0, window.innerHeight)
+  }, [flow])
 
   useLayoutEffect(() => {
     if (destination === null) {
@@ -82,6 +78,7 @@ function StackedSectionTransition({ sections }: StackedSectionTransitionProps) {
       activeRef.current = destination
       setActive(destination)
       setDestination(null)
+      if (destination === 1) setFlow(true)
     }
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -105,9 +102,20 @@ function StackedSectionTransition({ sections }: StackedSectionTransitionProps) {
     }
   }, [active, destination])
 
-  return (
-    <div className="relative isolate h-svh w-full touch-pinch-zoom overflow-clip">
+  return flow ? (
+    <div className="relative isolate w-full">
       {sections.map(({ id, content }, index) => (
+        <SectionNavigationContext.Provider
+          key={id}
+          value={{ index, register, phase: "active" }}
+        >
+          <div data-section={id}>{content}</div>
+        </SectionNavigationContext.Provider>
+      ))}
+    </div>
+  ) : (
+    <div className="relative isolate h-svh w-full touch-pinch-zoom overflow-clip">
+      {sections.slice(0, 2).map(({ id, content }, index) => (
         <SectionNavigationContext.Provider
           key={id}
           value={{

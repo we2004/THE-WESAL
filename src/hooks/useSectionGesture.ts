@@ -7,9 +7,11 @@ const maxWheelBurst = 1000
 
 function useSectionGesture(
   onStep: (step: SectionStep) => void,
-  isTransitioning: () => boolean
+  isTransitioning: () => boolean,
+  enabled = true
 ) {
   useEffect(() => {
+    if (!enabled) return
     let wheelDistance = 0
     let wheelAxis: "horizontal" | "vertical" = "vertical"
     let wheelConsumed = false
@@ -158,7 +160,7 @@ function useSectionGesture(
       window.removeEventListener("touchcancel", clearTouch)
       window.removeEventListener("keydown", handleKeyDown)
     }
-  }, [isTransitioning, onStep])
+  }, [enabled, isTransitioning, onStep])
 }
 
 export default useSectionGesture

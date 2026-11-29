@@ -1,19 +1,26 @@
 import { useEffect, useRef, type TouchEvent } from "react"
 import { createPortal } from "react-dom"
 import type { Project } from "../../types/projects"
+import {
+  getSmoothScroll,
+  resumeSmoothScroll,
+  stopSmoothScroll
+} from "../../hooks/useSmoothScroll"
 
 type ProjectLightboxProps = {
   project: Project
   screenshotIndex: number
   onClose: () => void
   onNavigate: (direction: -1 | 1) => void
+  restoreScrollY?: number
 }
 
 function ProjectLightbox({
   project,
   screenshotIndex,
   onClose,
-  onNavigate
+  onNavigate,
+  restoreScrollY
 }: ProjectLightboxProps) {
   const dialogRef = useRef<HTMLDivElement>(null)
   const closeButtonRef = useRef<HTMLButtonElement>(null)
@@ -28,9 +35,11 @@ function ProjectLightbox({
     const previousRootOverflow = root.style.overflow
     const previousBodyOverflow = body.style.overflow
     const previouslyFocusedElement = document.activeElement
+    const restorePosition = restoreScrollY ?? window.scrollY
 
     root.style.overflow = "hidden"
     body.style.overflow = "hidden"
+    stopSmoothScroll()
     closeButtonRef.current?.focus()
 
     return () => {
@@ -39,8 +48,11 @@ function ProjectLightbox({
       if (previouslyFocusedElement instanceof HTMLElement) {
         previouslyFocusedElement.focus()
       }
+      window.scrollTo(0, restorePosition)
+      getSmoothScroll()?.scrollTo(restorePosition, { immediate: true })
+      resumeSmoothScroll()
     }
-  }, [])
+  }, [restoreScrollY])
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {

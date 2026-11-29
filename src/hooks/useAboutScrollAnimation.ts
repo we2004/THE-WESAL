@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, type RefObject } from "react"
 import { gsap } from "gsap"
-import { useSectionPhase, useSectionStep } from "./useSectionNavigation"
+import { ScrollTrigger } from "gsap/ScrollTrigger"
 
 type AboutScrollRefs = {
   sectionRef: RefObject<HTMLElement | null>
@@ -15,22 +15,8 @@ function useAboutScrollAnimation({
   titleRef,
   paragraphRefs
 }: AboutScrollRefs) {
-  const phase = useSectionPhase()
-  const flower = useRef<{ play: () => void; reset: () => void } | null>(null)
-  const reveals = useRef<gsap.core.Tween[]>([])
-  const revealed = useRef(0)
-
-  useSectionStep(({ direction, axis }) => {
-    if (axis !== "vertical") return false
-    const previous = reveals.current[revealed.current - 1]
-    if (previous && previous.progress() < 1) return true
-    const next = reveals.current[revealed.current]
-    if (direction < 0 || !next) return false
-
-    revealed.current += 1
-    next.play()
-    return true
-  })
+  const completed = useRef(false)
+  const trigger = useRef<ScrollTrigger | null>(null)
 
   useLayoutEffect(() => {
     const section = sectionRef.current
@@ -40,7 +26,7 @@ function useAboutScrollAnimation({
     if (!section || !path || !title || paragraphs.length !== 3) return
 
     const pathLength = path.getTotalLength()
-    let drawing: gsap.core.Tween | undefined
+    gsap.registerPlugin(ScrollTrigger)
     const context = gsap.context(() => {
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         gsap.set(path, { strokeDasharray: pathLength, strokeDashoffset: 0 })
@@ -48,6 +34,7 @@ function useAboutScrollAnimation({
           opacity: 1,
           clipPath: "inset(0% 0% 0% 0%)"
         })
+        completed.current = true
         return
       }
 
@@ -58,47 +45,47 @@ function useAboutScrollAnimation({
       gsap.set(title, { opacity: 0 })
       gsap.set(paragraphs, { opacity: 0, clipPath: "inset(100% 0% 0% 0%)" })
 
-      reveals.current = [title, ...paragraphs].map((element, index) =>
-        gsap.to(element, {
-          opacity: 1,
-          ...(index > 0 && { clipPath: "inset(0% 0% 0% 0%)" }),
-          duration: index === 0 ? 0.34 : 0.42,
-          ease: "power1.out",
-          paused: true
-        })
-      )
+      const reveal = gsap.timeline({ paused: true })
+      reveal
+        .to(title, { opacity: 1, duration: 0.34, ease: "power1.out" })
+        .to(
+          paragraphs,
+          {
+            opacity: 1,
+            clipPath: "inset(0% 0% 0% 0%)",
+            duration: 0.42,
+            stagger: 0.34,
+            ease: "power1.out"
+          },
+          0.38
+        )
+        .to(
+          path,
+          { strokeDashoffset: 0, duration: 1.2, ease: "power1.inOut" },
+          0.08
+        )
 
-      flower.current = {
-        play: () => {
-          if (drawing) return
-          drawing = gsap.to(path, {
-            strokeDashoffset: 0,
-            duration: 4.5,
-            ease: "power1.inOut"
-          })
-        },
-        reset: () => {
-          if (!drawing) return
-          drawing.kill()
-          drawing = undefined
-          gsap.set(path, { strokeDashoffset: pathLength })
+      trigger.current = ScrollTrigger.create({
+        trigger: section,
+        start: "top top",
+        end: "+=260%",
+        pin: true,
+        scrub: 0.55,
+        invalidateOnRefresh: true,
+        anticipatePin: 1,
+        animation: reveal,
+        onUpdate: (self) => {
+          if (self.progress >= 0.995) completed.current = true
         }
-      }
+      })
     }, section)
 
     return () => {
-      drawing?.kill()
-      flower.current = null
-      reveals.current = []
-      revealed.current = 0
+      trigger.current?.kill()
+      trigger.current = null
       context.revert()
     }
   }, [paragraphRefs, pathRef, sectionRef, titleRef])
-
-  useLayoutEffect(() => {
-    if (phase === "active") flower.current?.play()
-    if (phase === "before") flower.current?.reset()
-  }, [phase])
 }
 
 export default useAboutScrollAnimation

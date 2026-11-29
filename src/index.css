@@ -37,13 +37,24 @@ html,
 body,
 #root {
   min-inline-size: 0;
-  block-size: 100%;
   margin: 0;
-  overflow: hidden;
 }
 
 body {
-  block-size: 100svh;
+  min-block-size: 100svh;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
 }
 
 .section-panel {
