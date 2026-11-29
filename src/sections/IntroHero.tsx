@@ -2,6 +2,7 @@ import { useRef } from "react"
 import GrainOverlay from "../components/GrainOverlay"
 import SwayTile from "../components/tiles/SwayTile"
 import useIntroSequence from "../hooks/useIntroSequence"
+import { useSectionStep } from "../hooks/useSectionNavigation"
 
 const firstName = ["W", "E", "S", "A", "L"]
 const lastName = ["I", "S", "M", "A", "I", "L"]
@@ -17,6 +18,7 @@ function IntroHero() {
     counterRef,
     tileRefs
   })
+  useSectionStep(() => !isIntroComplete)
 
   return (
     <main

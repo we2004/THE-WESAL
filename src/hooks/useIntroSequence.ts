@@ -1,8 +1,5 @@
 import { useLayoutEffect, useState, type RefObject } from "react"
 import { gsap } from "gsap"
-import { ScrollTrigger } from "gsap/ScrollTrigger"
-
-gsap.registerPlugin(ScrollTrigger)
 
 type IntroSequenceRefs = {
   heroRef: RefObject<HTMLElement | null>
@@ -23,15 +20,7 @@ function useIntroSequence({
   const [isIntroComplete, setIntroComplete] = useState(prefersReducedMotion)
 
   useLayoutEffect(() => {
-    if (prefersReducedMotion) return
-
-    if (isIntroComplete) {
-      const refreshFrame = window.requestAnimationFrame(() => {
-        ScrollTrigger.refresh()
-      })
-
-      return () => window.cancelAnimationFrame(refreshFrame)
-    }
+    if (prefersReducedMotion || isIntroComplete) return
 
     const root = document.documentElement
     const originalOverflowY = root.style.overflowY

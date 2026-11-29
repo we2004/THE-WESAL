@@ -6,14 +6,11 @@ import ProjectsSection from "./sections/ProjectsSection"
 function App() {
   return (
     <StackedSectionTransition
-      outgoing={<IntroHero />}
-      incoming={
-        <StackedSectionTransition
-          outgoing={<AboutSection />}
-          incoming={<ProjectsSection />}
-          coverAfterOutgoingAnimation
-        />
-      }
+      sections={[
+        { id: "hero", content: <IntroHero /> },
+        { id: "about", content: <AboutSection /> },
+        { id: "projects", content: <ProjectsSection /> }
+      ]}
     />
   )
 }

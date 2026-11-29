@@ -1,6 +1,6 @@
-import { renderHook } from "@testing-library/react"
+import { render, renderHook } from "@testing-library/react"
 import { gsap } from "gsap"
-import { ScrollTrigger } from "gsap/ScrollTrigger"
+import { SectionNavigationContext } from "./useSectionNavigation"
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { mockMotionPreference } from "../test/mockMotionPreference"
 import useProjectsEntranceAnimation from "./useProjectsEntranceAnimation"
@@ -63,34 +63,26 @@ describe("useProjectsEntranceAnimation", () => {
   it("keeps the entrance complete at the first project and replays after About is uncovered", () => {
     mockMotionPreference(false)
     const refs = createRefs()
-    const triggerFactory = vi
-      .spyOn(ScrollTrigger, "create")
-      .mockReturnValue({} as ReturnType<typeof ScrollTrigger.create>)
     const timeline = gsap.timeline()
     const timelineFactory = vi.spyOn(gsap, "timeline").mockReturnValue(timeline)
     const to = vi.spyOn(timeline, "to")
     const fromTo = vi.spyOn(timeline, "fromTo")
     const kill = vi.spyOn(timeline, "kill")
-    const bounds = vi.spyOn(refs.sectionRef.current, "getBoundingClientRect")
-    const trigger = {
-      scroll: () => 1000,
-      end: 1000
-    } as ScrollTrigger
+    const register = () => () => {}
 
-    renderHook(() => useProjectsEntranceAnimation(refs))
-
-    const options = triggerFactory.mock.calls[0]?.[0]
-    if (
-      !options ||
-      typeof options.onLeave !== "function" ||
-      typeof options.onLeaveBack !== "function"
-    ) {
-      throw new Error("Expected Projects entrance callbacks")
+    function Entrance() {
+      useProjectsEntranceAnimation(refs)
+      return null
     }
+    const chapter = (phase: "before" | "active" | "covered") => (
+      <SectionNavigationContext.Provider value={{ phase, index: 2, register }}>
+        <Entrance />
+      </SectionNavigationContext.Provider>
+    )
 
-    expect(options.start).toBe("top bottom")
-    expect(options.end).toBe("top top")
-    options.onLeave(trigger)
+    const { rerender } = render(chapter("before"))
+    expect(timelineFactory).not.toHaveBeenCalled()
+    rerender(chapter("active"))
 
     expect(timelineFactory).toHaveBeenCalledOnce()
     expect(to).toHaveBeenCalledTimes(3)
@@ -111,9 +103,9 @@ describe("useProjectsEntranceAnimation", () => {
     ])
 
     timeline.progress(1)
-    bounds.mockReturnValue(new DOMRect(0, 1, 800, 1600))
-    options.onLeaveBack(trigger)
-    options.onRefresh?.(trigger)
+    rerender(chapter("active"))
+    rerender(chapter("covered"))
+    rerender(chapter("active"))
 
     expect(kill).not.toHaveBeenCalled()
     expect(timelineFactory).toHaveBeenCalledOnce()
@@ -131,8 +123,7 @@ describe("useProjectsEntranceAnimation", () => {
       0
     )
 
-    bounds.mockReturnValue(new DOMRect(0, window.innerHeight, 800, 1600))
-    options.onLeaveBack(trigger)
+    rerender(chapter("before"))
 
     expect(kill).toHaveBeenCalledOnce()
     expect(Number.parseFloat(refs.topButterfly.style.strokeDashoffset)).toBe(
@@ -142,7 +133,7 @@ describe("useProjectsEntranceAnimation", () => {
       400
     )
 
-    options.onLeave(trigger)
+    rerender(chapter("active"))
 
     expect(timelineFactory).toHaveBeenCalledTimes(2)
   })
@@ -150,11 +141,11 @@ describe("useProjectsEntranceAnimation", () => {
   it("shows all entrance elements immediately when reduced motion is enabled", () => {
     mockMotionPreference(true)
     const refs = createRefs()
-    const triggerFactory = vi.spyOn(ScrollTrigger, "create")
+    const timelineFactory = vi.spyOn(gsap, "timeline")
 
     renderHook(() => useProjectsEntranceAnimation(refs))
 
-    expect(triggerFactory).not.toHaveBeenCalled()
+    expect(timelineFactory).not.toHaveBeenCalled()
     expect(refs.markerRef.current.style.opacity).toBe("1")
     expect(refs.trackRef.current.style.opacity).toBe("1")
     expect(Number.parseFloat(refs.topButterfly.style.strokeDashoffset)).toBe(0)

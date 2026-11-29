@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
 import { act, cleanup, render, screen } from "@testing-library/react"
 import { gsap } from "gsap"
-import { ScrollTrigger } from "gsap/ScrollTrigger"
 import { mockMotionPreference } from "../test/mockMotionPreference"
 import IntroHero from "./IntroHero"
 
@@ -28,11 +27,6 @@ it("shows the editorial name and skips the opening for reduced motion", () => {
 
 it("locks scrolling until all intro tiles finish appearing", () => {
   mockMotionPreference(false)
-  vi.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => {
-    callback(0)
-    return 1
-  })
-  vi.spyOn(ScrollTrigger, "refresh").mockImplementation(() => {})
   const timeline = gsap.timeline({ paused: true })
   const timelineTo = vi.spyOn(timeline, "to")
   vi.spyOn(gsap, "timeline").mockReturnValue(timeline)
@@ -62,7 +56,6 @@ it("locks scrolling until all intro tiles finish appearing", () => {
   act(() => completeIntro())
   expect(document.documentElement.style.overflowY).toBe("")
 
-  expect(ScrollTrigger.refresh).toHaveBeenCalled()
   timeline.kill()
 })
 

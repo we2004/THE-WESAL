@@ -1,8 +1,6 @@
-import { useLayoutEffect, type RefObject } from "react"
+import { useLayoutEffect, useRef, type RefObject } from "react"
 import { gsap } from "gsap"
-import { ScrollTrigger } from "gsap/ScrollTrigger"
-
-gsap.registerPlugin(ScrollTrigger)
+import { useSectionPhase } from "./useSectionNavigation"
 
 type UseProjectsEntranceAnimationOptions = {
   bottomButterflyRef: RefObject<SVGPathElement | null>
@@ -25,6 +23,13 @@ function useProjectsEntranceAnimation({
   trackRef,
   wesalRef
 }: UseProjectsEntranceAnimationOptions) {
+  const phase = useSectionPhase()
+  const entrance = useRef<{
+    play: () => void
+    reset: () => void
+    isPlaying: () => boolean
+  } | null>(null)
+
   useLayoutEffect(() => {
     const section = sectionRef.current
     const marker = markerRef.current
@@ -140,34 +145,22 @@ function useProjectsEntranceAnimation({
       }
 
       const resetEntrance = () => {
-        if (
-          !entranceTimeline ||
-          ("isRefreshing" in ScrollTrigger && ScrollTrigger.isRefreshing) ||
-          section.getBoundingClientRect().top < window.innerHeight
-        ) {
-          return
-        }
-
-        entranceTimeline.kill()
+        entranceTimeline?.kill()
         entranceTimeline = null
         setInitialState()
       }
 
-      ScrollTrigger.create({
-        trigger: section,
-        // The stack uncovers About as Projects moves down through the viewport.
-        start: "top bottom",
-        end: "top top",
-        onLeave: playEntrance,
-        onLeaveBack: resetEntrance,
-        onRefresh: (self) => {
-          if (self.scroll() >= self.end) playEntrance()
-        }
-      })
+      entrance.current = {
+        play: playEntrance,
+        reset: resetEntrance,
+        isPlaying: () =>
+          entranceTimeline !== null && entranceTimeline.progress() < 1
+      }
     }, section)
 
     return () => {
       entranceTimeline?.kill()
+      entrance.current = null
       context.revert()
     }
   }, [
@@ -180,6 +173,13 @@ function useProjectsEntranceAnimation({
     trackRef,
     wesalRef
   ])
+
+  useLayoutEffect(() => {
+    if (phase === "active") entrance.current?.play()
+    if (phase === "before") entrance.current?.reset()
+  }, [phase])
+
+  return () => entrance.current?.isPlaying() ?? false
 }
 
 export default useProjectsEntranceAnimation

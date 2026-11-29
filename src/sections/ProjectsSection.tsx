@@ -8,8 +8,9 @@ import GrainOverlay from "../components/GrainOverlay"
 import ProjectLightbox from "../components/projects/ProjectLightbox"
 import ProjectShowcaseCard from "../components/projects/ProjectShowcaseCard"
 import ProjectsButterflies from "../components/projects/ProjectsButterflies"
-import usePinnedProjectTrack from "../hooks/usePinnedProjectTrack"
+import useProjectTrack from "../hooks/useProjectTrack"
 import useProjectsEntranceAnimation from "../hooks/useProjectsEntranceAnimation"
+import { useSectionStep } from "../hooks/useSectionNavigation"
 import { projects } from "../data/projects"
 import type { Project } from "../types/projects"
 
@@ -54,15 +55,14 @@ function ProjectsSection() {
     })
   }, [])
 
-  const { activeIndex, isTransitioning, navigateToProject } =
-    usePinnedProjectTrack({
+  const { activeIndex, isTransitioning, navigateToProject, stepProject } =
+    useProjectTrack({
       onNavigate: handleCloseLightbox,
-      sectionRef,
       viewportRef,
       trackRef
     })
 
-  useProjectsEntranceAnimation({
+  const entranceIsPlaying = useProjectsEntranceAnimation({
     bottomButterflyRef,
     builtRef,
     markerRef,
@@ -72,6 +72,10 @@ function ProjectsSection() {
     trackRef,
     wesalRef
   })
+
+  useSectionStep(
+    (step) => Boolean(openImage) || stepProject(step) || entranceIsPlaying()
+  )
 
   const handleScreenshotPointerEnter = (
     event: ReactPointerEvent<HTMLButtonElement>
