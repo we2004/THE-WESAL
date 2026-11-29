@@ -60,7 +60,7 @@ afterEach(() => {
 })
 
 describe("useProjectsEntranceAnimation", () => {
-  it("draws both butterflies together and resets to replay after leaving backward", () => {
+  it("keeps the entrance complete at the first project and replays after About is uncovered", () => {
     mockMotionPreference(false)
     const refs = createRefs()
     const triggerFactory = vi
@@ -68,24 +68,29 @@ describe("useProjectsEntranceAnimation", () => {
       .mockReturnValue({} as ReturnType<typeof ScrollTrigger.create>)
     const timeline = gsap.timeline()
     const timelineFactory = vi.spyOn(gsap, "timeline").mockReturnValue(timeline)
-    const to = vi.spyOn(timeline, "to").mockImplementation(() => timeline)
-    const fromTo = vi
-      .spyOn(timeline, "fromTo")
-      .mockImplementation(() => timeline)
+    const to = vi.spyOn(timeline, "to")
+    const fromTo = vi.spyOn(timeline, "fromTo")
     const kill = vi.spyOn(timeline, "kill")
+    const bounds = vi.spyOn(refs.sectionRef.current, "getBoundingClientRect")
+    const trigger = {
+      scroll: () => 1000,
+      end: 1000
+    } as ScrollTrigger
 
     renderHook(() => useProjectsEntranceAnimation(refs))
 
     const options = triggerFactory.mock.calls[0]?.[0]
     if (
       !options ||
-      typeof options.onEnter !== "function" ||
+      typeof options.onLeave !== "function" ||
       typeof options.onLeaveBack !== "function"
     ) {
       throw new Error("Expected Projects entrance callbacks")
     }
 
-    options.onEnter({} as ScrollTrigger)
+    expect(options.start).toBe("top bottom")
+    expect(options.end).toBe("top top")
+    options.onLeave(trigger)
 
     expect(timelineFactory).toHaveBeenCalledOnce()
     expect(to).toHaveBeenCalledTimes(3)
@@ -105,7 +110,29 @@ describe("useProjectsEntranceAnimation", () => {
       { duration: 4.5, ease: "power1.inOut", position: 0.12 }
     ])
 
-    options.onLeaveBack({} as ScrollTrigger)
+    timeline.progress(1)
+    bounds.mockReturnValue(new DOMRect(0, 1, 800, 1600))
+    options.onLeaveBack(trigger)
+    options.onRefresh?.(trigger)
+
+    expect(kill).not.toHaveBeenCalled()
+    expect(timelineFactory).toHaveBeenCalledOnce()
+    for (const ref of [
+      refs.markerRef,
+      refs.wesalRef,
+      refs.builtRef,
+      refs.trackRef,
+      refs.progressRef
+    ]) {
+      expect(ref.current.style.visibility).toBe("inherit")
+    }
+    expect(Number.parseFloat(refs.topButterfly.style.strokeDashoffset)).toBe(0)
+    expect(Number.parseFloat(refs.bottomButterfly.style.strokeDashoffset)).toBe(
+      0
+    )
+
+    bounds.mockReturnValue(new DOMRect(0, window.innerHeight, 800, 1600))
+    options.onLeaveBack(trigger)
 
     expect(kill).toHaveBeenCalledOnce()
     expect(Number.parseFloat(refs.topButterfly.style.strokeDashoffset)).toBe(
@@ -115,7 +142,7 @@ describe("useProjectsEntranceAnimation", () => {
       400
     )
 
-    options.onEnter({} as ScrollTrigger)
+    options.onLeave(trigger)
 
     expect(timelineFactory).toHaveBeenCalledTimes(2)
   })

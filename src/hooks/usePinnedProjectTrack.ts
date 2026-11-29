@@ -57,12 +57,12 @@ function usePinnedProjectTrack({
       isTransitioningRef.current = true
       setIsTransitioning(true)
 
-      const lastIndex = projects.length - 1
-      const targetScroll =
-        nextIndex === lastIndex
-          ? Math.max(scrollTrigger.start, scrollTrigger.end - 1)
-          : scrollTrigger.start + metrics.step * nextIndex
-      scrollTrigger.scroll(targetScroll)
+      const { start, end } = scrollTrigger
+      const inset = Math.min(2, (end - start) / 2)
+      const targetScroll = start + metrics.step * nextIndex
+      scrollTrigger.scroll(
+        gsap.utils.clamp(start + inset, end - inset, targetScroll)
+      )
 
       const finishTransition = () => {
         activeIndexRef.current = nextIndex

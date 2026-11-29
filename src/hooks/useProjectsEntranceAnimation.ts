@@ -140,18 +140,28 @@ function useProjectsEntranceAnimation({
       }
 
       const resetEntrance = () => {
-        entranceTimeline?.kill()
+        if (
+          !entranceTimeline ||
+          ("isRefreshing" in ScrollTrigger && ScrollTrigger.isRefreshing) ||
+          section.getBoundingClientRect().top < window.innerHeight
+        ) {
+          return
+        }
+
+        entranceTimeline.kill()
         entranceTimeline = null
         setInitialState()
       }
 
       ScrollTrigger.create({
         trigger: section,
-        start: "top top",
-        onEnter: playEntrance,
+        // The stack uncovers About as Projects moves down through the viewport.
+        start: "top bottom",
+        end: "top top",
+        onLeave: playEntrance,
         onLeaveBack: resetEntrance,
         onRefresh: (self) => {
-          if (self.progress > 0) playEntrance()
+          if (self.scroll() >= self.end) playEntrance()
         }
       })
     }, section)
