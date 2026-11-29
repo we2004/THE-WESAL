@@ -1,0 +1,96 @@
+import { fireEvent, render, screen, within } from "@testing-library/react"
+import { afterEach, describe, expect, it } from "vitest"
+import ProjectsSection from "./ProjectsSection"
+
+afterEach(() => {
+  document.documentElement.style.overflow = ""
+  document.body.style.overflow = ""
+})
+
+describe("ProjectsSection", () => {
+  it("renders project information and its available actions", () => {
+    render(<ProjectsSection />)
+
+    expect(screen.getByRole("heading", { name: "PROJECTS" })).toBeVisible()
+    expect(screen.getByRole("heading", { name: "MeProject" })).toBeVisible()
+    const meProjectLinks = screen.getByRole("navigation", {
+      name: "MeProject links"
+    })
+    expect(
+      within(meProjectLinks).getByRole("link", { name: "GitHub" })
+    ).toHaveAttribute("href", "https://github.com/we2004/MeProject")
+    expect(screen.getByRole("link", { name: "View More" })).toHaveAttribute(
+      "href",
+      "/projects/tasks-assigner"
+    )
+    expect(
+      screen.getByRole("heading", { name: "Movie Explorer" })
+    ).toBeVisible()
+    expect(
+      screen.getAllByRole("button", { name: /View .* screenshot/ })
+    ).toHaveLength(7)
+  })
+
+  it("opens the selected screenshot, navigates, and restores scrolling on close", () => {
+    render(<ProjectsSection />)
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "View MeProject screenshot 1"
+      })
+    )
+
+    expect(screen.getByRole("dialog")).toBeVisible()
+    expect(document.documentElement.style.overflow).toBe("hidden")
+    expect(document.body.style.overflow).toBe("hidden")
+    expect(
+      within(screen.getByRole("dialog")).getByRole("img", {
+        name: "MeProject dashboard with task totals and upcoming projects"
+      })
+    ).toHaveAttribute("src", "/images/projects/meproject/01.png")
+
+    fireEvent.click(screen.getByRole("button", { name: "Next image" }))
+
+    expect(
+      within(screen.getByRole("dialog")).getByRole("img", {
+        name: "MeProject task list with status and priority filters"
+      })
+    ).toHaveAttribute("src", "/images/projects/meproject/02.png")
+
+    fireEvent.click(screen.getByRole("button", { name: "Previous image" }))
+
+    expect(
+      within(screen.getByRole("dialog")).getByRole("img", {
+        name: "MeProject dashboard with task totals and upcoming projects"
+      })
+    ).toHaveAttribute("src", "/images/projects/meproject/01.png")
+
+    const closeButton = screen.getByRole("button", { name: "Close" })
+    const nextButton = screen.getByRole("button", { name: "Next image" })
+    closeButton.focus()
+    fireEvent.keyDown(document, { key: "Tab", shiftKey: true })
+    expect(nextButton).toHaveFocus()
+    fireEvent.keyDown(document, { key: "Tab" })
+    expect(closeButton).toHaveFocus()
+
+    fireEvent.keyDown(document, { key: "Escape" })
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+    expect(document.documentElement.style.overflow).toBe("")
+    expect(document.body.style.overflow).toBe("")
+  })
+
+  it("closes the image viewer when the backdrop is clicked", () => {
+    render(<ProjectsSection />)
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "View Tasks Assigner screenshot 1"
+      })
+    )
+
+    const backdrop = screen.getByRole("dialog").parentElement
+    if (!backdrop) throw new Error("Expected the image viewer backdrop")
+    fireEvent.click(backdrop)
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+  })
+})

@@ -2,9 +2,15 @@ import { useId } from "react"
 
 type GrainOverlayProps = {
   opacity?: number
+  baseFrequency?: number
+  numOctaves?: number
 }
 
-function GrainOverlay({ opacity = 0.23 }: GrainOverlayProps) {
+function GrainOverlay({
+  opacity = 0.23,
+  baseFrequency = 0.75,
+  numOctaves = 3
+}: GrainOverlayProps) {
   const filterId = `grain-${useId().replace(/:/g, "")}`
 
   return (
@@ -25,8 +31,8 @@ function GrainOverlay({ opacity = 0.23 }: GrainOverlayProps) {
       >
         <feTurbulence
           type="fractalNoise"
-          baseFrequency="0.75"
-          numOctaves="3"
+          baseFrequency={baseFrequency}
+          numOctaves={numOctaves}
           stitchTiles="stitch"
         />
         <feColorMatrix
