@@ -1,20 +1,15 @@
 import {
   useCallback,
-  useLayoutEffect,
   useRef,
   useState,
   type PointerEvent as ReactPointerEvent
 } from "react"
-import { gsap } from "gsap"
-import { ScrollTrigger } from "gsap/ScrollTrigger"
-import type { ScrollTrigger as ScrollTriggerInstance } from "gsap/ScrollTrigger"
 import GrainOverlay from "../components/GrainOverlay"
 import ProjectLightbox from "../components/projects/ProjectLightbox"
 import ProjectShowcaseCard from "../components/projects/ProjectShowcaseCard"
+import usePinnedProjectTrack from "../hooks/usePinnedProjectTrack"
 import { projects } from "../data/projects"
 import type { Project } from "../types/projects"
-
-gsap.registerPlugin(ScrollTrigger)
 
 type OpenImage = {
   project: Project
@@ -30,9 +25,6 @@ function ProjectsSection() {
   const sectionRef = useRef<HTMLElement>(null)
   const viewportRef = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLDivElement>(null)
-  const scrollTriggerRef = useRef<ScrollTriggerInstance | null>(null)
-  const activeIndexRef = useRef(0)
-  const [activeIndex, setActiveIndex] = useState(0)
   const [openImage, setOpenImage] = useState<OpenImage | null>(null)
   const [cursorPosition, setCursorPosition] = useState<CursorPosition | null>(
     null
@@ -54,6 +46,14 @@ function ProjectsSection() {
     })
   }, [])
 
+  const { activeIndex, isTransitioning, navigateToProject } =
+    usePinnedProjectTrack({
+      onNavigate: handleCloseLightbox,
+      sectionRef,
+      viewportRef,
+      trackRef
+    })
+
   const handleScreenshotPointerEnter = (
     event: ReactPointerEvent<HTMLButtonElement>
   ) => {
@@ -70,96 +70,6 @@ function ProjectsSection() {
 
   const handleScreenshotPointerLeave = () => setCursorPosition(null)
 
-  useLayoutEffect(() => {
-    const section = sectionRef.current
-    const viewport = viewportRef.current
-    const track = trackRef.current
-    if (!section || !viewport || !track) return
-
-    const getMetrics = () => {
-      const firstCard = track.querySelector<HTMLElement>("[data-project-card]")
-      if (!firstCard) return { startX: 0, endX: 0, travel: 0 }
-
-      const cardWidth = firstCard.getBoundingClientRect().width
-      const gap =
-        Number.parseFloat(window.getComputedStyle(track).columnGap) || 0
-      const travel = (projects.length - 1) * (cardWidth + gap)
-      const startOffset = Math.max(0, (viewport.clientWidth - cardWidth) / 2)
-      const direction =
-        window.getComputedStyle(track).direction === "rtl" ? -1 : 1
-
-      return {
-        startX: direction * startOffset,
-        endX: direction * (startOffset - travel),
-        travel
-      }
-    }
-
-    const updateActiveProject = (progress: number) => {
-      const nextIndex = Math.max(
-        0,
-        Math.min(
-          projects.length - 1,
-          Math.round(progress * (projects.length - 1))
-        )
-      )
-      if (activeIndexRef.current === nextIndex) return
-
-      activeIndexRef.current = nextIndex
-      setActiveIndex(nextIndex)
-    }
-
-    const context = gsap.context(() => {
-      const animation = gsap.fromTo(
-        track,
-        { x: () => getMetrics().startX },
-        {
-          x: () => getMetrics().endX,
-          ease: "none",
-          scrollTrigger: {
-            trigger: section,
-            start: "top top",
-            end: () => `+=${getMetrics().travel}`,
-            pin: viewport,
-            pinSpacing: true,
-            scrub: true,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-            onUpdate: (self) => updateActiveProject(self.progress),
-            onRefresh: (self) => updateActiveProject(self.progress)
-          }
-        }
-      )
-
-      scrollTriggerRef.current = animation.scrollTrigger ?? null
-    }, section)
-
-    ScrollTrigger.refresh()
-
-    return () => {
-      scrollTriggerRef.current = null
-      context.revert()
-    }
-  }, [])
-
-  const navigateToProject = (index: number) => {
-    const scrollTrigger = scrollTriggerRef.current
-    if (!scrollTrigger) return
-
-    const nextIndex = Math.max(0, Math.min(projects.length - 1, index))
-    const progress = projects.length > 1 ? nextIndex / (projects.length - 1) : 0
-
-    setOpenImage(null)
-    window.scrollTo({
-      top:
-        scrollTrigger.start +
-        progress * (scrollTrigger.end - scrollTrigger.start),
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "auto"
-        : "smooth"
-    })
-  }
-
   return (
     <section
       ref={sectionRef}
@@ -168,6 +78,10 @@ function ProjectsSection() {
     >
       <div
         ref={viewportRef}
+        role="region"
+        aria-label="Project showcase. Use arrow keys to navigate."
+        aria-keyshortcuts="ArrowDown ArrowUp ArrowLeft ArrowRight"
+        tabIndex={0}
         className="relative isolate h-svh overflow-hidden"
       >
         <GrainOverlay
@@ -176,7 +90,7 @@ function ProjectsSection() {
           numOctaves={2}
         />
 
-        <header className="absolute inset-x-0 top-0 z-30 mx-auto flex max-w-[112rem] items-start justify-between px-4 pt-[4.5svh] xs:px-6 md:px-8 xl:px-12 2xl:px-16">
+        <header className="absolute inset-x-0 top-0 z-30 mx-auto max-w-[112rem] px-4 pt-[4.5svh] xs:px-6 md:px-8 xl:px-12 2xl:px-16">
           <div className="relative min-w-0">
             <p className="m-0 text-[clamp(0.625rem,0.8vw,0.875rem)] font-light tracking-[0.16em]">
               //02
@@ -188,44 +102,6 @@ function ProjectsSection() {
               WESAL <span className="text-warm-ivory">BUILT</span>
             </h2>
           </div>
-
-          <nav
-            className="ms-3 mt-1 flex min-h-11 shrink-0 items-center gap-1.5 text-deep-slate xs:gap-2.5"
-            aria-label="Project showcase navigation"
-          >
-            <button
-              className="grid size-11 place-items-center rounded-md bg-warm-ivory text-lg transition-colors hover:bg-warm-earth disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-deep-slate"
-              type="button"
-              aria-label="Previous project"
-              disabled={activeIndex === 0}
-              onClick={() => navigateToProject(activeIndex - 1)}
-            >
-              <span
-                className="rtl:rotate-180"
-                aria-hidden="true"
-              >
-                ←
-              </span>
-            </button>
-            <p className="m-0 min-w-[3.5rem] text-center text-[0.65rem] font-medium tabular-nums tracking-[0.1em] md:min-w-[4.25rem] md:text-xs">
-              {String(activeIndex + 1).padStart(2, "0")} /{" "}
-              {String(projects.length).padStart(2, "0")}
-            </p>
-            <button
-              className="grid size-11 place-items-center rounded-md bg-deep-slate text-lg text-warm-ivory transition-colors hover:bg-burnt-ochre disabled:cursor-not-allowed disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-deep-slate"
-              type="button"
-              aria-label="Next project"
-              disabled={activeIndex === projects.length - 1}
-              onClick={() => navigateToProject(activeIndex + 1)}
-            >
-              <span
-                className="rtl:rotate-180"
-                aria-hidden="true"
-              >
-                →
-              </span>
-            </button>
-          </nav>
         </header>
 
         <div
@@ -267,6 +143,7 @@ function ProjectsSection() {
               type="button"
               aria-label={`Go to ${project.title}`}
               aria-current={index === activeIndex ? "true" : undefined}
+              disabled={isTransitioning}
               onClick={() => navigateToProject(index)}
             />
           ))}

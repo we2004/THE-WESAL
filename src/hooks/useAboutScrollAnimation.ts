@@ -1,6 +1,7 @@
 import { useLayoutEffect, type RefObject } from "react"
 import { gsap } from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
+import { syncPinnedSectionWidth } from "../utils/syncPinnedSectionWidth"
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -32,20 +33,7 @@ function useAboutScrollAnimation({
     ).matches
     let flowerTween: gsap.core.Tween | undefined
 
-    const syncPinWidths = () => {
-      const spacer = section.parentElement
-      const container = spacer?.parentElement
-
-      if (!spacer?.classList.contains("pin-spacer") || !container) return
-
-      const availableWidth = Math.min(
-        document.documentElement.clientWidth,
-        container.getBoundingClientRect().width
-      )
-
-      section.style.maxInlineSize = `${availableWidth}px`
-      spacer.style.width = `${availableWidth}px`
-    }
+    const syncPinWidths = () => syncPinnedSectionWidth(section)
 
     const context = gsap.context(() => {
       if (prefersReducedMotion) {

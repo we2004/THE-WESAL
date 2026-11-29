@@ -17,6 +17,14 @@ describe("ProjectsSection", () => {
     render(<ProjectsSection />)
 
     expect(screen.getByRole("heading", { name: "WESAL BUILT" })).toBeVisible()
+    expect(
+      screen.queryByRole("navigation", {
+        name: "Project showcase navigation"
+      })
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getByRole("navigation", { name: "Project progress" })
+    ).toBeVisible()
     expect(screen.getByRole("heading", { name: "MeProject" })).toBeVisible()
     const meProjectLinks = screen.getByRole("navigation", {
       name: "MeProject links"

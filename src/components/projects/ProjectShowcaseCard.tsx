@@ -25,13 +25,6 @@ function ProjectShowcaseCard({
   const [screenshotIndex, setScreenshotIndex] = useState(0)
   const screenshot = project.screenshots[screenshotIndex]
   const hasMultipleScreenshots = project.screenshots.length > 1
-  const cardColors = isActive
-    ? "bg-deep-slate text-warm-ivory"
-    : "bg-warm-ivory text-deep-slate"
-  const mutedText = isActive ? "text-warm-ivory/70" : "text-deep-slate/70"
-  const linkStyle = isActive
-    ? "text-warm-ivory decoration-warm-earth hover:text-warm-earth"
-    : "text-deep-slate decoration-burnt-ochre hover:text-burnt-ochre"
 
   const changeScreenshot = (direction: -1 | 1) => {
     setScreenshotIndex((current) =>
@@ -44,7 +37,7 @@ function ProjectShowcaseCard({
   return (
     <article
       data-project-card
-      className={`grid h-[clamp(22rem,72svh,36rem)] w-[88vw] shrink-0 grid-cols-1 grid-rows-[minmax(0,1fr)_minmax(7rem,0.72fr)] overflow-hidden rounded-xl transition-colors duration-300 md:h-[clamp(15rem,55svh,35rem)] md:w-[82vw] md:max-w-[76rem] md:grid-cols-[minmax(14rem,0.42fr)_minmax(0,0.58fr)] md:grid-rows-1 ${cardColors}`}
+      className="grid h-[clamp(22rem,72svh,36rem)] w-[88vw] shrink-0 grid-cols-1 grid-rows-[minmax(0,1fr)_minmax(7rem,0.72fr)] overflow-hidden rounded-xl bg-warm-ivory text-deep-slate md:h-[clamp(15rem,55svh,35rem)] md:w-[82vw] md:max-w-[76rem] md:grid-cols-[minmax(14rem,0.42fr)_minmax(0,0.58fr)] md:grid-rows-1"
       aria-labelledby={`project-title-${project.id}`}
       aria-current={isActive ? "true" : undefined}
     >
@@ -59,14 +52,10 @@ function ProjectShowcaseCard({
         >
           {project.title}
         </h3>
-        <p
-          className={`mt-2.5 max-w-[32rem] text-[0.68rem] leading-relaxed md:mt-[clamp(0.75rem,1.6vw,1.5rem)] md:text-sm ${mutedText}`}
-        >
+        <p className="mt-2.5 max-w-[32rem] text-[0.68rem] leading-relaxed text-deep-slate/75 md:mt-[clamp(0.75rem,1.6vw,1.5rem)] md:text-sm">
           {project.description}
         </p>
-        <p
-          className={`mt-2.5 text-[0.58rem] leading-relaxed md:mt-3 md:text-xs ${mutedText}`}
-        >
+        <p className="mt-2.5 text-[0.58rem] leading-relaxed text-deep-slate/70 md:mt-3 md:text-xs">
           {project.technologies.join(" · ")}
         </p>
         {(project.githubUrl ||
@@ -78,7 +67,7 @@ function ProjectShowcaseCard({
           >
             {project.githubUrl && (
               <a
-                className={`inline-flex min-h-11 items-center gap-1 text-[0.62rem] font-semibold uppercase tracking-[0.1em] underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burnt-ochre md:text-xs ${linkStyle}`}
+                className="inline-flex min-h-11 items-center gap-1 text-[0.62rem] font-semibold uppercase tracking-[0.1em] text-deep-slate underline decoration-burnt-ochre underline-offset-4 transition-colors hover:text-burnt-ochre focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burnt-ochre md:text-xs"
                 href={project.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -88,7 +77,7 @@ function ProjectShowcaseCard({
             )}
             {project.liveDemoUrl && (
               <a
-                className={`inline-flex min-h-11 items-center gap-1 text-[0.62rem] font-semibold uppercase tracking-[0.1em] underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burnt-ochre md:text-xs ${linkStyle}`}
+                className="inline-flex min-h-11 items-center gap-1 text-[0.62rem] font-semibold uppercase tracking-[0.1em] text-deep-slate underline decoration-burnt-ochre underline-offset-4 transition-colors hover:text-burnt-ochre focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burnt-ochre md:text-xs"
                 href={project.liveDemoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -98,7 +87,7 @@ function ProjectShowcaseCard({
             )}
             {project.projectPageUrl && (
               <a
-                className={`inline-flex min-h-11 items-center gap-1 text-[0.62rem] font-semibold uppercase tracking-[0.1em] underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burnt-ochre md:text-xs ${linkStyle}`}
+                className="inline-flex min-h-11 items-center gap-1 text-[0.62rem] font-semibold uppercase tracking-[0.1em] text-deep-slate underline decoration-burnt-ochre underline-offset-4 transition-colors hover:text-burnt-ochre focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burnt-ochre md:text-xs"
                 href={project.projectPageUrl}
               >
                 Explore <span aria-hidden="true">↗</span>
@@ -110,7 +99,7 @@ function ProjectShowcaseCard({
 
       <div className="flex min-h-0 min-w-0 flex-col items-center justify-center px-3 pb-2 md:px-[clamp(0.75rem,1.5vw,1.5rem)] md:py-3">
         <button
-          className="group relative block aspect-[1.9] max-h-full w-full max-w-full flex-none cursor-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burnt-ochre"
+          className="group relative block aspect-[1.9] max-h-full w-full max-w-full flex-none cursor-none rounded-sm border border-warm-earth/75 p-[2px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burnt-ochre"
           type="button"
           aria-label={`View ${project.title} screenshot ${screenshotIndex + 1}`}
           onClick={() => onOpenScreenshot(project, screenshotIndex)}
@@ -118,22 +107,24 @@ function ProjectShowcaseCard({
           onPointerMove={onScreenshotPointerMove}
           onPointerLeave={onScreenshotPointerLeave}
         >
-          <img
-            className="block size-full object-contain"
-            src={screenshot.src}
-            alt={screenshot.altText}
-            loading="lazy"
-            decoding="async"
-          />
+          <span className="block size-full rounded-[1px] border border-deep-slate/50">
+            <img
+              className="block size-full object-contain"
+              src={screenshot.src}
+              alt={screenshot.altText}
+              loading="lazy"
+              decoding="async"
+            />
+          </span>
         </button>
 
         {hasMultipleScreenshots && (
           <nav
-            className={`flex min-h-11 shrink-0 items-center justify-center gap-2 text-[0.62rem] tabular-nums md:min-h-9 md:text-xs ${mutedText}`}
+            className="flex min-h-11 shrink-0 items-center justify-center gap-2 text-[0.62rem] tabular-nums text-deep-slate/75 md:min-h-9 md:text-xs"
             aria-label={`${project.title} screenshot navigation`}
           >
             <button
-              className="grid size-11 place-items-center rounded transition-colors hover:bg-deep-slate/10 disabled:cursor-not-allowed disabled:opacity-40 md:size-9"
+              className="grid size-11 place-items-center rounded transition-colors hover:bg-warm-earth/20 disabled:cursor-not-allowed disabled:opacity-40 md:size-9"
               type="button"
               aria-label={`Previous ${project.title} screenshot`}
               disabled={screenshotIndex === 0}
@@ -151,7 +142,7 @@ function ProjectShowcaseCard({
               {String(project.screenshots.length).padStart(2, "0")}
             </span>
             <button
-              className="grid size-11 place-items-center rounded transition-colors hover:bg-deep-slate/10 disabled:cursor-not-allowed disabled:opacity-40 md:size-9"
+              className="grid size-11 place-items-center rounded transition-colors hover:bg-warm-earth/20 disabled:cursor-not-allowed disabled:opacity-40 md:size-9"
               type="button"
               aria-label={`Next ${project.title} screenshot`}
               disabled={screenshotIndex === project.screenshots.length - 1}
