@@ -36,7 +36,7 @@ export const projects: Project[] = [
   },
   {
     id: "tasks-assigner",
-    title: "Tasks Assigner",
+    title: "TasksAssigner",
     description:
       "An AI agent that adds and organizes academic tasks in Notion through Telegram messages.",
     technologies: ["n8n", "Telegram Bot", "Notion API", "AI"],

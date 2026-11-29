@@ -1,8 +1,13 @@
 import { fireEvent, render, screen, within } from "@testing-library/react"
-import { afterEach, describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import ProjectsSection from "./ProjectsSection"
 
+beforeEach(() => {
+  vi.spyOn(window, "scrollTo").mockImplementation(() => {})
+})
+
 afterEach(() => {
+  vi.restoreAllMocks()
   document.documentElement.style.overflow = ""
   document.body.style.overflow = ""
 })
@@ -11,7 +16,7 @@ describe("ProjectsSection", () => {
   it("renders project information and its available actions", () => {
     render(<ProjectsSection />)
 
-    expect(screen.getByRole("heading", { name: "PROJECTS" })).toBeVisible()
+    expect(screen.getByRole("heading", { name: "WESAL BUILT" })).toBeVisible()
     expect(screen.getByRole("heading", { name: "MeProject" })).toBeVisible()
     const meProjectLinks = screen.getByRole("navigation", {
       name: "MeProject links"
@@ -19,16 +24,40 @@ describe("ProjectsSection", () => {
     expect(
       within(meProjectLinks).getByRole("link", { name: "GitHub" })
     ).toHaveAttribute("href", "https://github.com/we2004/MeProject")
-    expect(screen.getByRole("link", { name: "View More" })).toHaveAttribute(
-      "href",
-      "/projects/tasks-assigner"
-    )
+    expect(screen.getByRole("article", { name: "TasksAssigner" })).toBeVisible()
     expect(
       screen.getByRole("heading", { name: "Movie Explorer" })
     ).toBeVisible()
     expect(
       screen.getAllByRole("button", { name: /View .* screenshot/ })
-    ).toHaveLength(7)
+    ).toHaveLength(3)
+    expect(
+      screen.getByRole("navigation", {
+        name: "MeProject screenshot navigation"
+      })
+    ).toBeVisible()
+    expect(
+      screen.getByRole("navigation", {
+        name: "Movie Explorer screenshot navigation"
+      })
+    ).toBeVisible()
+  })
+
+  it("switches the featured project's screenshot independently", () => {
+    render(<ProjectsSection />)
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Next MeProject screenshot" })
+    )
+    fireEvent.click(
+      screen.getByRole("button", { name: "View MeProject screenshot 2" })
+    )
+
+    expect(
+      within(screen.getByRole("dialog")).getByRole("img", {
+        name: "MeProject task list with status and priority filters"
+      })
+    ).toBeVisible()
   })
 
   it("opens the selected screenshot, navigates, and restores scrolling on close", () => {
@@ -83,7 +112,7 @@ describe("ProjectsSection", () => {
     render(<ProjectsSection />)
     fireEvent.click(
       screen.getByRole("button", {
-        name: "View Tasks Assigner screenshot 1"
+        name: "View MeProject screenshot 1"
       })
     )
 
