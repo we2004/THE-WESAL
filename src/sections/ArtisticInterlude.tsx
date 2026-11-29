@@ -80,7 +80,7 @@ function ArtisticInterlude() {
 
       <div
         dir="ltr"
-        className="absolute inset-x-0 top-[18%] z-10 px-5 font-sans text-[clamp(3.25rem,8vw,8.5rem)] font-light leading-[0.92] tracking-[-0.055em] text-warm-ivory xs:px-6 md:top-[20%] md:px-8 lg:px-[clamp(2.5rem,6vw,7.5rem)]"
+        className="absolute inset-x-0 top-[18%] z-10 px-5 font-sans text-[clamp(3.25rem,6vw,8.5rem)] font-light leading-[0.92] tracking-[-0.055em] text-warm-ivory xs:px-6 md:top-[20%] md:px-8 lg:px-[clamp(2.5rem,6vw,7.5rem)]"
         aria-label="like flowers in the breeze I sway"
       >
         {words.map((line, lineIndex) => (
@@ -111,6 +111,7 @@ function ArtisticInterlude() {
 
       <svg
         aria-hidden="true"
+        data-artistic-flowers
         className="pointer-events-none absolute end-0 bottom-0 z-0 h-[55svh] w-[70vw]"
         focusable="false"
         preserveAspectRatio="xMidYMax meet"

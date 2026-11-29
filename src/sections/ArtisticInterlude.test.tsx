@@ -26,7 +26,7 @@ afterEach(() => {
 })
 
 describe("ArtisticInterlude", () => {
-  it("reveals the text first, starts the breeze second, and preserves them", () => {
+  it("reveals the text first and preserves it while sections navigate", () => {
     mockMotionPreference(true)
     Object.defineProperty(SVGElement.prototype, "getTotalLength", {
       configurable: true,
@@ -50,7 +50,7 @@ describe("ArtisticInterlude", () => {
     const words = container.querySelectorAll(
       '[aria-label="like flowers in the breeze I sway"] span'
     )
-    const flowers = container.querySelectorAll("svg[aria-hidden=true] path")
+    const flowers = container.querySelectorAll("[data-artistic-flowers] path")
 
     expect(words).toHaveLength(7)
     expect(flowers).toHaveLength(12)
@@ -59,7 +59,6 @@ describe("ArtisticInterlude", () => {
     }
 
     act(() => {
-      expect(step?.(down)).toBe(true)
       expect(step?.(down)).toBe(true)
       expect(step?.(down)).toBe(false)
       expect(step?.({ direction: -1, axis: "vertical" })).toBe(false)
