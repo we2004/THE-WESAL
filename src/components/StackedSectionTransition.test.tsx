@@ -61,6 +61,92 @@ it("finishes a single cover per wheel burst and reverses only the top panel", ()
   expect(about).not.toBeVisible()
 })
 
+it("accepts a fresh mouse wheel gesture as soon as a transition finishes", () => {
+  mockMotionPreference(false)
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] })
+  const animate = vi.spyOn(gsap, "fromTo")
+  render(
+    <StackedSectionTransition
+      sections={[
+        { id: "hero", content: <h1>Hero</h1> },
+        { id: "about", content: <h2>About</h2> },
+        { id: "projects", content: <h2>Projects</h2> }
+      ]}
+    />
+  )
+
+  fireEvent.wheel(window, { deltaY: 3, deltaMode: 1 })
+  expect(animate).toHaveBeenCalledOnce()
+
+  act(() => vi.advanceTimersByTime(121))
+
+  act(() => {
+    animate.mock.results[0]?.value.progress(1)
+  })
+  fireEvent.wheel(window, { deltaY: 3, deltaMode: 1 })
+
+  expect(animate).toHaveBeenCalledTimes(2)
+})
+
+it("absorbs trackpad momentum through a section transition", () => {
+  mockMotionPreference(false)
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] })
+  const animate = vi.spyOn(gsap, "fromTo")
+  render(
+    <StackedSectionTransition
+      sections={[
+        { id: "hero", content: <h1>Hero</h1> },
+        { id: "about", content: <h2>About</h2> },
+        { id: "projects", content: <h2>Projects</h2> }
+      ]}
+    />
+  )
+
+  fireEvent.wheel(window, { deltaY: 3, deltaMode: 1 })
+  for (let index = 0; index < 8; index += 1) {
+    act(() => vi.advanceTimersByTime(100))
+    fireEvent.wheel(window, { deltaY: 3, deltaMode: 1 })
+  }
+  act(() => {
+    animate.mock.results[0]?.value.progress(1)
+  })
+  fireEvent.wheel(window, { deltaY: 3, deltaMode: 1 })
+  expect(animate).toHaveBeenCalledOnce()
+
+  act(() => vi.advanceTimersByTime(121))
+  fireEvent.wheel(window, { deltaY: 3, deltaMode: 1 })
+
+  expect(animate).toHaveBeenCalledTimes(2)
+})
+
+it("does not keep extending the input lock during a prolonged wheel stream", () => {
+  mockMotionPreference(false)
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] })
+  const animate = vi.spyOn(gsap, "fromTo")
+  render(
+    <StackedSectionTransition
+      sections={[
+        { id: "hero", content: <h1>Hero</h1> },
+        { id: "about", content: <h2>About</h2> },
+        { id: "projects", content: <h2>Projects</h2> }
+      ]}
+    />
+  )
+
+  fireEvent.wheel(window, { deltaY: 3, deltaMode: 1 })
+  for (let index = 0; index < 12; index += 1) {
+    act(() => vi.advanceTimersByTime(100))
+    fireEvent.wheel(window, { deltaY: 3, deltaMode: 1 })
+  }
+
+  act(() => {
+    animate.mock.results[0]?.value.progress(1)
+  })
+  fireEvent.wheel(window, { deltaY: 3, deltaMode: 1 })
+
+  expect(animate).toHaveBeenCalledTimes(2)
+})
+
 it("gives internal steps priority and handles touch and keyboard with reduced motion", () => {
   mockMotionPreference(true)
   const animate = vi.spyOn(gsap, "fromTo")

@@ -62,7 +62,7 @@ function ProjectsSection() {
       trackRef
     })
 
-  const entranceIsPlaying = useProjectsEntranceAnimation({
+  useProjectsEntranceAnimation({
     bottomButterflyRef,
     builtRef,
     markerRef,
@@ -73,9 +73,7 @@ function ProjectsSection() {
     wesalRef
   })
 
-  useSectionStep(
-    (step) => Boolean(openImage) || stepProject(step) || entranceIsPlaying()
-  )
+  useSectionStep((step) => Boolean(openImage) || stepProject(step))
 
   const handleScreenshotPointerEnter = (
     event: ReactPointerEvent<HTMLButtonElement>

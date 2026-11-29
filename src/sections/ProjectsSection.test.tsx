@@ -1,5 +1,9 @@
 import { fireEvent, render, screen, within } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import {
+  SectionNavigationContext,
+  type SectionStep
+} from "../hooks/useSectionNavigation"
 import { mockMotionPreference } from "../test/mockMotionPreference"
 import ProjectsSection from "./ProjectsSection"
 
@@ -90,6 +94,24 @@ describe("ProjectsSection", () => {
         name: "Movie Explorer screenshot navigation"
       })
     ).toBeVisible()
+  })
+
+  it("allows backward section navigation while the butterfly entrance draws", () => {
+    mockMotionPreference(false)
+    const register = vi.fn<
+      (index: number, handler: (step: SectionStep) => boolean) => () => void
+    >(() => () => {})
+
+    render(
+      <SectionNavigationContext.Provider
+        value={{ phase: "active", index: 2, register }}
+      >
+        <ProjectsSection />
+      </SectionNavigationContext.Provider>
+    )
+
+    const handler = register.mock.calls.find(([index]) => index === 2)?.[1]
+    expect(handler?.({ direction: -1, axis: "vertical" })).toBe(false)
   })
 
   it("switches the featured project's screenshot independently", () => {

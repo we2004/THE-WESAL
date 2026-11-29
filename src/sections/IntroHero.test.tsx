@@ -25,7 +25,7 @@ it("shows the editorial name and skips the opening for reduced motion", () => {
   expect(document.documentElement.style.overflowY).not.toBe("scroll")
 })
 
-it("locks scrolling until all intro tiles finish appearing", () => {
+it("blocks navigation input until all intro tiles finish appearing", () => {
   mockMotionPreference(false)
   const timeline = gsap.timeline({ paused: true })
   const timelineTo = vi.spyOn(timeline, "to")
@@ -33,7 +33,7 @@ it("locks scrolling until all intro tiles finish appearing", () => {
 
   render(<IntroHero />)
 
-  expect(document.documentElement.style.overflowY).toBe("scroll")
+  expect(document.documentElement.style.overflowY).toBe("")
 
   const wheelEvent = new WheelEvent("wheel", { cancelable: true })
   window.dispatchEvent(wheelEvent)

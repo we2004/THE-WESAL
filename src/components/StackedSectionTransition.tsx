@@ -106,7 +106,7 @@ function StackedSectionTransition({ sections }: StackedSectionTransitionProps) {
   }, [active, destination])
 
   return (
-    <div className="relative isolate h-svh touch-pinch-zoom overflow-clip">
+    <div className="relative isolate h-svh w-full touch-pinch-zoom overflow-clip">
       {sections.map(({ id, content }, index) => (
         <SectionNavigationContext.Provider
           key={id}
@@ -128,7 +128,7 @@ function StackedSectionTransition({ sections }: StackedSectionTransitionProps) {
             hidden={index > Math.max(active, destination ?? active)}
             inert={index !== active || destination !== null}
             tabIndex={-1}
-            className="absolute inset-0 touch-pinch-zoom overflow-x-hidden overflow-y-auto overscroll-contain outline-none [scrollbar-width:none]"
+            className="section-panel absolute inset-0 touch-pinch-zoom overflow-x-hidden overflow-y-auto overscroll-contain outline-none"
           >
             {content}
           </div>

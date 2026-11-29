@@ -1,8 +1,9 @@
 import { useEffect } from "react"
 import type { SectionStep } from "./useSectionNavigation"
 
-const gestureThreshold = 32
-const wheelIdle = 260
+const gestureThreshold = 18
+const wheelIdle = 120
+const maxWheelBurst = 1000
 
 function useSectionGesture(
   onStep: (step: SectionStep) => void,
@@ -13,21 +14,45 @@ function useSectionGesture(
     let wheelAxis: "horizontal" | "vertical" = "vertical"
     let wheelConsumed = false
     let wheelTimer: number | undefined
+    let wheelBurstStartedAt = 0
+    let transitionStartedAt = 0
     let touchOrigin: { id: number; x: number; y: number } | undefined
+
+    const resetWheel = () => {
+      wheelDistance = 0
+      wheelConsumed = false
+      wheelTimer = undefined
+      wheelBurstStartedAt = 0
+    }
+
+    const scheduleWheelReset = () => {
+      window.clearTimeout(wheelTimer)
+      const burstAge = Date.now() - wheelBurstStartedAt
+      if (wheelConsumed && burstAge >= maxWheelBurst) {
+        resetWheel()
+        return
+      }
+      wheelTimer = window.setTimeout(resetWheel, wheelIdle)
+    }
 
     const handleWheel = (event: WheelEvent) => {
       if (event.ctrlKey || (!event.deltaY && !event.deltaX)) return
       event.preventDefault()
-      window.clearTimeout(wheelTimer)
-      wheelTimer = window.setTimeout(() => {
-        wheelDistance = 0
-        wheelConsumed = false
-      }, wheelIdle)
-      if (wheelConsumed) return
       if (isTransitioning()) {
-        wheelConsumed = true
+        const now = Date.now()
+        if (transitionStartedAt === 0) transitionStartedAt = now
+        if (now - transitionStartedAt >= maxWheelBurst) return
+        if (!wheelConsumed) {
+          wheelConsumed = true
+          wheelBurstStartedAt = now
+        }
+        scheduleWheelReset()
         return
       }
+
+      transitionStartedAt = 0
+      scheduleWheelReset()
+      if (wheelConsumed) return
 
       const unit =
         event.deltaMode === 1
@@ -44,9 +69,13 @@ function useSectionGesture(
         wheelDistance = 0
       wheelAxis = axis
       wheelDistance += delta
-      if (Math.abs(wheelDistance) < gestureThreshold) return
+      if (event.deltaMode === 0 && Math.abs(wheelDistance) < gestureThreshold) {
+        return
+      }
 
       wheelConsumed = true
+      wheelBurstStartedAt = Date.now()
+      scheduleWheelReset()
       onStep({ direction: wheelDistance > 0 ? 1 : -1, axis })
     }
 
@@ -66,7 +95,8 @@ function useSectionGesture(
       const dy = touchOrigin.y - touch.clientY
       const horizontal = Math.abs(dx) > Math.abs(dy)
       const distance = horizontal ? dx : dy
-      if (Math.abs(distance) < gestureThreshold) return
+      if (Math.abs(distance) < 24) return
+      event.preventDefault()
 
       touchOrigin = undefined
       onStep({
@@ -115,7 +145,7 @@ function useSectionGesture(
 
     window.addEventListener("wheel", handleWheel, { passive: false })
     window.addEventListener("touchstart", handleTouchStart, { passive: true })
-    window.addEventListener("touchmove", handleTouchMove, { passive: true })
+    window.addEventListener("touchmove", handleTouchMove, { passive: false })
     window.addEventListener("touchend", clearTouch)
     window.addEventListener("touchcancel", clearTouch)
     window.addEventListener("keydown", handleKeyDown)

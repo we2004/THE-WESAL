@@ -27,7 +27,6 @@ function useProjectsEntranceAnimation({
   const entrance = useRef<{
     play: () => void
     reset: () => void
-    isPlaying: () => boolean
   } | null>(null)
 
   useLayoutEffect(() => {
@@ -152,9 +151,7 @@ function useProjectsEntranceAnimation({
 
       entrance.current = {
         play: playEntrance,
-        reset: resetEntrance,
-        isPlaying: () =>
-          entranceTimeline !== null && entranceTimeline.progress() < 1
+        reset: resetEntrance
       }
     }, section)
 
@@ -178,8 +175,6 @@ function useProjectsEntranceAnimation({
     if (phase === "active") entrance.current?.play()
     if (phase === "before") entrance.current?.reset()
   }, [phase])
-
-  return () => entrance.current?.isPlaying() ?? false
 }
 
 export default useProjectsEntranceAnimation

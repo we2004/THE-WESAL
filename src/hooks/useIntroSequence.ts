@@ -22,11 +22,6 @@ function useIntroSequence({
   useLayoutEffect(() => {
     if (prefersReducedMotion || isIntroComplete) return
 
-    const root = document.documentElement
-    const originalOverflowY = root.style.overflowY
-    root.style.overflowY = "scroll"
-    window.scrollTo(0, 0)
-
     const preventScroll = (event: Event) => event.preventDefault()
     const preventScrollKeys = (event: KeyboardEvent) => {
       if (
@@ -43,21 +38,14 @@ function useIntroSequence({
         event.preventDefault()
       }
     }
-    const keepPageAtTop = () => {
-      if (window.scrollY > 0) window.scrollTo(0, 0)
-    }
-
     window.addEventListener("wheel", preventScroll, { passive: false })
     window.addEventListener("touchmove", preventScroll, { passive: false })
     window.addEventListener("keydown", preventScrollKeys)
-    window.addEventListener("scroll", keepPageAtTop)
 
     return () => {
-      root.style.overflowY = originalOverflowY
       window.removeEventListener("wheel", preventScroll)
       window.removeEventListener("touchmove", preventScroll)
       window.removeEventListener("keydown", preventScrollKeys)
-      window.removeEventListener("scroll", keepPageAtTop)
     }
   }, [isIntroComplete, prefersReducedMotion])
 
