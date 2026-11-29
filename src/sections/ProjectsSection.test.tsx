@@ -33,6 +33,17 @@ describe("ProjectsSection", () => {
       within(meProjectLinks).getByRole("link", { name: "GitHub" })
     ).toHaveAttribute("href", "https://github.com/we2004/MeProject")
     expect(screen.getByRole("article", { name: "TasksAssigner" })).toBeVisible()
+    expect(screen.getByRole("link", { name: /View More/ })).toBeVisible()
+    expect(
+      screen.queryByRole("navigation", {
+        name: "TasksAssigner screenshot navigation"
+      })
+    ).not.toBeInTheDocument()
+    expect(
+      screen.getByText(
+        "React / TypeScript / Tailwind CSS / React Router / Axios / Day.js / REST API / JWT"
+      )
+    ).toBeVisible()
     expect(
       screen.getByRole("heading", { name: "Movie Explorer" })
     ).toBeVisible()

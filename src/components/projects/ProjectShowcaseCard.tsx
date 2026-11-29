@@ -43,31 +43,34 @@ function ProjectShowcaseCard({
     >
       <div className="flex min-w-0 flex-col justify-center px-4 py-3 xs:px-5 md:px-[clamp(1.25rem,3vw,3.5rem)] md:py-5">
         <p className="m-0 text-[0.58rem] font-medium uppercase tracking-[0.15em] text-burnt-ochre md:text-[0.68rem]">
-          ({number})<span className="mx-2 opacity-40">/</span>
+          {number}
+          <span className="mx-2 opacity-40">/</span>
           {project.category}
         </p>
         <h3
           id={`project-title-${project.id}`}
-          className="mt-2 font-display text-[clamp(1.5rem,3.3vw,3.75rem)] leading-[0.95] tracking-[-0.065em] md:mt-3"
+          className="mt-3 font-display text-[clamp(2rem,4.6vw,5rem)] leading-[0.9] tracking-[-0.065em] md:mt-4"
         >
           {project.title}
         </h3>
-        <p className="mt-2.5 max-w-[32rem] text-[0.68rem] leading-relaxed text-deep-slate/75 md:mt-[clamp(0.75rem,1.6vw,1.5rem)] md:text-sm">
+        <p className="mt-4 max-w-[32rem] text-[0.72rem] leading-relaxed text-deep-slate/75 md:mt-[clamp(1rem,1.8vw,1.75rem)] md:text-sm">
           {project.description}
         </p>
-        <p className="mt-2.5 text-[0.58rem] leading-relaxed text-deep-slate/70 md:mt-3 md:text-xs">
-          {project.technologies.join(" · ")}
-        </p>
+        <div className="mt-4 border-t border-deep-slate/20 pt-3 md:mt-5 md:pt-4">
+          <p className="m-0 text-[0.56rem] font-medium uppercase leading-relaxed tracking-[0.055em] text-deep-slate/70 md:text-[0.68rem] md:tracking-[0.07em]">
+            {project.technologies.join(" / ")}
+          </p>
+        </div>
         {(project.githubUrl ||
           project.liveDemoUrl ||
           project.projectPageUrl) && (
           <nav
-            className="mt-2 flex flex-wrap items-center gap-x-4 md:mt-3"
+            className="mt-3 flex flex-wrap items-center gap-x-4 md:mt-5"
             aria-label={`${project.title} links`}
           >
             {project.githubUrl && (
               <a
-                className="inline-flex min-h-11 items-center gap-1 text-[0.62rem] font-semibold uppercase tracking-[0.1em] text-deep-slate underline decoration-burnt-ochre underline-offset-4 transition-colors hover:text-burnt-ochre focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burnt-ochre md:text-xs"
+                className="inline-flex min-h-11 items-center gap-1 text-[0.72rem] font-bold uppercase tracking-[0.08em] text-deep-slate underline decoration-burnt-ochre underline-offset-4 transition-colors hover:text-burnt-ochre focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burnt-ochre md:text-sm"
                 href={project.githubUrl}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -77,7 +80,7 @@ function ProjectShowcaseCard({
             )}
             {project.liveDemoUrl && (
               <a
-                className="inline-flex min-h-11 items-center gap-1 text-[0.62rem] font-semibold uppercase tracking-[0.1em] text-deep-slate underline decoration-burnt-ochre underline-offset-4 transition-colors hover:text-burnt-ochre focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burnt-ochre md:text-xs"
+                className="inline-flex min-h-11 items-center gap-1 text-[0.72rem] font-bold uppercase tracking-[0.08em] text-deep-slate underline decoration-burnt-ochre underline-offset-4 transition-colors hover:text-burnt-ochre focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burnt-ochre md:text-sm"
                 href={project.liveDemoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -87,10 +90,10 @@ function ProjectShowcaseCard({
             )}
             {project.projectPageUrl && (
               <a
-                className="inline-flex min-h-11 items-center gap-1 text-[0.62rem] font-semibold uppercase tracking-[0.1em] text-deep-slate underline decoration-burnt-ochre underline-offset-4 transition-colors hover:text-burnt-ochre focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burnt-ochre md:text-xs"
+                className="inline-flex min-h-11 items-center gap-1 text-[0.72rem] font-bold uppercase tracking-[0.08em] text-deep-slate underline decoration-burnt-ochre underline-offset-4 transition-colors hover:text-burnt-ochre focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burnt-ochre md:text-sm"
                 href={project.projectPageUrl}
               >
-                Explore <span aria-hidden="true">↗</span>
+                View More <span aria-hidden="true">↗</span>
               </a>
             )}
           </nav>
@@ -98,65 +101,65 @@ function ProjectShowcaseCard({
       </div>
 
       <div className="flex min-h-0 min-w-0 flex-col items-center justify-center px-3 pb-2 md:px-[clamp(0.75rem,1.5vw,1.5rem)] md:py-3">
-        <button
-          className="group relative block aspect-[1.9] max-h-full w-full max-w-full flex-none cursor-none rounded-sm border border-warm-earth/75 p-[2px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burnt-ochre"
-          type="button"
-          aria-label={`View ${project.title} screenshot ${screenshotIndex + 1}`}
-          onClick={() => onOpenScreenshot(project, screenshotIndex)}
-          onPointerEnter={onScreenshotPointerEnter}
-          onPointerMove={onScreenshotPointerMove}
-          onPointerLeave={onScreenshotPointerLeave}
-        >
-          <span className="block size-full rounded-[1px] border border-deep-slate/50">
+        <div className="flex max-h-full w-fit max-w-full flex-col items-end">
+          <button
+            className="group relative inline-flex max-h-full max-w-full cursor-none items-center justify-center overflow-hidden rounded-sm border-3 border-burnt-ochre bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-burnt-ochre"
+            type="button"
+            aria-label={`View ${project.title} screenshot ${screenshotIndex + 1}`}
+            onClick={() => onOpenScreenshot(project, screenshotIndex)}
+            onPointerEnter={onScreenshotPointerEnter}
+            onPointerMove={onScreenshotPointerMove}
+            onPointerLeave={onScreenshotPointerLeave}
+          >
             <img
-              className="block size-full object-contain"
+              className="block h-auto max-h-[34svh] max-w-full object-contain md:max-h-[38svh]"
               src={screenshot.src}
               alt={screenshot.altText}
               loading="lazy"
               decoding="async"
             />
-          </span>
-        </button>
+          </button>
 
-        {hasMultipleScreenshots && (
-          <nav
-            className="flex min-h-11 shrink-0 items-center justify-center gap-2 text-[0.62rem] tabular-nums text-deep-slate/75 md:min-h-9 md:text-xs"
-            aria-label={`${project.title} screenshot navigation`}
-          >
-            <button
-              className="grid size-11 place-items-center rounded transition-colors hover:bg-warm-earth/20 disabled:cursor-not-allowed disabled:opacity-40 md:size-9"
-              type="button"
-              aria-label={`Previous ${project.title} screenshot`}
-              disabled={screenshotIndex === 0}
-              onClick={() => changeScreenshot(-1)}
+          {hasMultipleScreenshots && (
+            <nav
+              className="mt-1 flex min-h-11 w-full shrink-0 items-center justify-end gap-1 text-[0.62rem] tabular-nums text-deep-slate/75 md:min-h-9 md:text-xs"
+              aria-label={`${project.title} screenshot navigation`}
             >
-              <span
-                className="rtl:rotate-180"
-                aria-hidden="true"
+              <button
+                className="grid size-11 place-items-center rounded transition-colors hover:bg-warm-earth/20 disabled:cursor-not-allowed disabled:opacity-40 md:size-9"
+                type="button"
+                aria-label={`Previous ${project.title} screenshot`}
+                disabled={screenshotIndex === 0}
+                onClick={() => changeScreenshot(-1)}
               >
-                ←
+                <span
+                  className="rtl:rotate-180"
+                  aria-hidden="true"
+                >
+                  ←
+                </span>
+              </button>
+              <span aria-live="polite">
+                {String(screenshotIndex + 1).padStart(2, "0")} /{" "}
+                {String(project.screenshots.length).padStart(2, "0")}
               </span>
-            </button>
-            <span aria-live="polite">
-              {String(screenshotIndex + 1).padStart(2, "0")} /{" "}
-              {String(project.screenshots.length).padStart(2, "0")}
-            </span>
-            <button
-              className="grid size-11 place-items-center rounded transition-colors hover:bg-warm-earth/20 disabled:cursor-not-allowed disabled:opacity-40 md:size-9"
-              type="button"
-              aria-label={`Next ${project.title} screenshot`}
-              disabled={screenshotIndex === project.screenshots.length - 1}
-              onClick={() => changeScreenshot(1)}
-            >
-              <span
-                className="rtl:rotate-180"
-                aria-hidden="true"
+              <button
+                className="grid size-11 place-items-center rounded transition-colors hover:bg-warm-earth/20 disabled:cursor-not-allowed disabled:opacity-40 md:size-9"
+                type="button"
+                aria-label={`Next ${project.title} screenshot`}
+                disabled={screenshotIndex === project.screenshots.length - 1}
+                onClick={() => changeScreenshot(1)}
               >
-                →
-              </span>
-            </button>
-          </nav>
-        )}
+                <span
+                  className="rtl:rotate-180"
+                  aria-hidden="true"
+                >
+                  →
+                </span>
+              </button>
+            </nav>
+          )}
+        </div>
       </div>
     </article>
   )
