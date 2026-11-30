@@ -8,6 +8,26 @@ type IntroSequenceRefs = {
   tileRefs: RefObject<HTMLDivElement[]>
 }
 
+const openingStorageEntry = "wesal-opening-complete"
+let openingCompleted = false
+
+function hasCompletedOpening() {
+  try {
+    return sessionStorage.getItem(openingStorageEntry) === "true"
+  } catch {
+    return openingCompleted
+  }
+}
+
+function rememberOpening() {
+  openingCompleted = true
+  try {
+    sessionStorage.setItem(openingStorageEntry, "true")
+  } catch {
+    // Continue using the in-memory result when storage is blocked.
+  }
+}
+
 function useIntroSequence({
   heroRef,
   curtainRef,
@@ -17,7 +37,9 @@ function useIntroSequence({
   const prefersReducedMotion =
     typeof window !== "undefined" &&
     window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  const [isIntroComplete, setIntroComplete] = useState(prefersReducedMotion)
+  const [isIntroComplete, setIntroComplete] = useState(
+    () => prefersReducedMotion || hasCompletedOpening()
+  )
 
   useLayoutEffect(() => {
     if (prefersReducedMotion || isIntroComplete) return
@@ -57,6 +79,7 @@ function useIntroSequence({
 
     if (
       prefersReducedMotion ||
+      hasCompletedOpening() ||
       !hero ||
       !curtain ||
       !counter ||
@@ -97,7 +120,10 @@ function useIntroSequence({
             duration: 0.42,
             stagger: 0.07,
             ease: "power1.out",
-            onComplete: () => setIntroComplete(true)
+            onComplete: () => {
+              rememberOpening()
+              setIntroComplete(true)
+            }
           },
           "-=0.08"
         )
@@ -106,7 +132,7 @@ function useIntroSequence({
     return () => context.revert()
   }, [counterRef, curtainRef, heroRef, prefersReducedMotion, tileRefs])
 
-  return { isIntroComplete, prefersReducedMotion }
+  return isIntroComplete
 }
 
 export default useIntroSequence

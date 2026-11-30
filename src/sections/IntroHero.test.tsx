@@ -5,6 +5,7 @@ import { mockMotionPreference } from "../test/mockMotionPreference"
 import IntroHero from "./IntroHero"
 
 beforeEach(() => {
+  sessionStorage.clear()
   vi.spyOn(window, "scrollTo").mockImplementation(() => {})
 })
 
@@ -31,7 +32,7 @@ it("blocks navigation input until all intro tiles finish appearing", () => {
   const timelineTo = vi.spyOn(timeline, "to")
   vi.spyOn(gsap, "timeline").mockReturnValue(timeline)
 
-  render(<IntroHero />)
+  const { unmount } = render(<IntroHero />)
 
   expect(document.documentElement.style.overflowY).toBe("")
 
@@ -56,6 +57,10 @@ it("blocks navigation input until all intro tiles finish appearing", () => {
   act(() => completeIntro())
   expect(document.documentElement.style.overflowY).toBe("")
 
+  unmount()
+  render(<IntroHero />)
+  expect(screen.getByText("000")).not.toBeVisible()
+  expect(timelineTo).toHaveBeenCalledTimes(3)
   timeline.kill()
 })
 

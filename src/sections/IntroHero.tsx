@@ -12,7 +12,7 @@ function IntroHero() {
   const curtainRef = useRef<HTMLDivElement>(null)
   const counterRef = useRef<HTMLSpanElement>(null)
   const tileRefs = useRef<HTMLDivElement[]>([])
-  const { isIntroComplete, prefersReducedMotion } = useIntroSequence({
+  const isIntroComplete = useIntroSequence({
     heroRef,
     curtainRef,
     counterRef,
@@ -101,7 +101,7 @@ function IntroHero() {
       <div
         ref={curtainRef}
         aria-hidden="true"
-        hidden={prefersReducedMotion}
+        hidden={isIntroComplete}
         className="opening-curtain absolute inset-0 z-20 flex items-end justify-end bg-earth-shadow p-4 xs:p-6 md:p-8"
       >
         <GrainOverlay />

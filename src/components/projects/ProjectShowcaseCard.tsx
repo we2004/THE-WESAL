@@ -1,4 +1,9 @@
-import { useState, type PointerEvent as ReactPointerEvent } from "react"
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent
+} from "react"
 import { createPortal } from "react-dom"
 import type { Project } from "../../types/projects"
 
@@ -42,6 +47,18 @@ function ProjectShowcaseCard({
   const [cursorPosition, setCursorPosition] = useState<CursorPosition | null>(
     null
   )
+  const cursorRef = useRef<HTMLSpanElement>(null)
+
+  useLayoutEffect(() => {
+    const label = cursorRef.current
+    if (!cursorPosition || !label) return
+    const halfWidth = label.offsetWidth / 2
+    const maxX = document.documentElement.clientWidth - halfWidth
+    const x = Math.min(Math.max(cursorPosition.x, halfWidth), maxX)
+    label.style.transform =
+      `translate3d(${x}px, ${cursorPosition.y}px, 0) translate(-50%, -50%)`
+  }, [cursorPosition])
+
   if (!screenshot) return null
 
   const handlePointerEnter = (event: ReactPointerEvent<HTMLButtonElement>) => {
@@ -156,11 +173,9 @@ function ProjectShowcaseCard({
       {cursorPosition &&
         createPortal(
           <span
-            className="pointer-events-none fixed start-0 top-0 z-[110] bg-deep-slate px-2.5 py-1.5 text-[0.65rem] font-medium tracking-[0.12em] text-warm-ivory"
+            ref={cursorRef}
+            className="pointer-events-none fixed top-0 left-0 z-[110] bg-deep-slate px-2.5 py-1.5 text-[0.65rem] font-medium tracking-[0.12em] text-warm-ivory"
             aria-hidden="true"
-            style={{
-              transform: `translate3d(${cursorPosition.x}px, ${cursorPosition.y}px, 0) translate(-50%, -50%)`
-            }}
           >
             {cursorLabel}
           </span>,

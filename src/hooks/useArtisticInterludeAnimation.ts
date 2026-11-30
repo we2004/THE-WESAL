@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type RefObject } from "react"
+import { useLayoutEffect, type RefObject } from "react"
 import { gsap } from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
 
@@ -13,18 +13,16 @@ function useArtisticInterludeAnimation({
   wordRefs,
   flowerRefs
 }: ArtisticInterludeRefs) {
-  const drawings = useRef<gsap.core.Tween[]>([])
-  const trigger = useRef<ScrollTrigger | null>(null)
-
   useLayoutEffect(() => {
     const section = sectionRef.current
     const words = wordRefs.current
     const flowers = flowerRefs.current
     if (!section || !words.length || !flowers.length) return
-    gsap.registerPlugin(ScrollTrigger)
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
 
+    gsap.registerPlugin(ScrollTrigger)
     const context = gsap.context(() => {
-      gsap.set(words, { opacity: 0.15 })
+      gsap.set(words, { opacity: 0 })
       flowers.forEach((flower) => {
         const pathLength = flower.getTotalLength()
         gsap.set(flower, {
@@ -33,53 +31,37 @@ function useArtisticInterludeAnimation({
         })
       })
       const reveal = gsap.timeline({ paused: true })
-      reveal.to(words, {
-        opacity: 1,
-        duration: 0.5,
-        stagger: 0.16,
-        ease: "power1.out"
-      })
+      reveal
+        .to(
+          words,
+          {
+            opacity: 1,
+            duration: 0.15,
+            stagger: 0.07,
+            ease: "power1.out"
+          },
+          0
+        )
+        .to(
+          flowers,
+          {
+            strokeDashoffset: 0,
+            duration: 3.4,
+            stagger: 0.1,
+            ease: "power1.inOut"
+          },
+          0
+        )
 
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        gsap.set(words, { opacity: 1 })
-        gsap.set(flowers, { strokeDashoffset: 0 })
-      }
-
-      trigger.current = ScrollTrigger.create({
+      ScrollTrigger.create({
         trigger: section,
-        start: "top top",
-        end: "+=260%",
-        pin: true,
-        scrub: 0.55,
-        invalidateOnRefresh: true,
-        anticipatePin: 1,
-        animation: reveal,
-        onEnter: () => {
-          if (
-            window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-            drawings.current.length
-          ) {
-            return
-          }
-          drawings.current = flowers.map((flower, index) =>
-            gsap.to(flower, {
-              strokeDashoffset: 0,
-              duration: 3.4,
-              delay: index * 0.1,
-              ease: "power1.inOut"
-            })
-          )
-        }
+        start: "top bottom",
+        once: true,
+        onEnter: () => reveal.play()
       })
     }, section)
 
-    return () => {
-      trigger.current?.kill()
-      trigger.current = null
-      drawings.current.forEach((drawing) => drawing.kill())
-      drawings.current = []
-      context.revert()
-    }
+    return () => context.revert()
   }, [flowerRefs, sectionRef, wordRefs])
 }
 

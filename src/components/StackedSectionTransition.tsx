@@ -11,137 +11,133 @@ import {
   SectionNavigationContext,
   type SectionStep
 } from "../hooks/useSectionNavigation"
-import { startSmoothScroll } from "../hooks/useSmoothScroll"
+import {
+  startSmoothScroll,
+  destroySmoothScroll
+} from "../hooks/useSmoothScroll"
 
 type StackedSectionTransitionProps = {
   sections: { id: string; content: ReactNode }[]
 }
 
+type Phase = "hero" | "cover" | "about" | "flow"
+
 function StackedSectionTransition({ sections }: StackedSectionTransitionProps) {
-  const panels = useRef<(HTMLDivElement | null)[]>([])
+  const about = useRef<HTMLDivElement>(null)
   const handlers = useRef(new Map<number, (step: SectionStep) => boolean>())
-  const activeRef = useRef(0)
-  const pendingRef = useRef<number | null>(null)
-  const [active, setActive] = useState(0)
-  const [destination, setDestination] = useState<number | null>(null)
-  const [flow, setFlow] = useState(false)
-
-  const register = useCallback(
-    (index: number, handler: (step: SectionStep) => boolean) => {
-      handlers.current.set(index, handler)
-      return () => {
-        handlers.current.delete(index)
-      }
-    },
-    []
+  const [phase, setPhase] = useState<Phase>(() =>
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    sections.length < 2
+      ? "flow"
+      : "hero"
   )
+  const phaseRef = useRef(phase)
 
-  const step = useCallback(
-    (input: SectionStep) => {
-      if (flow) return
-      if (pendingRef.current !== null) return
-      const index = activeRef.current
-      if (handlers.current.get(index)?.(input) || input.axis !== "vertical")
-        return
+  const changePhase = useCallback((next: Phase) => {
+    phaseRef.current = next
+    setPhase(next)
+  }, [])
 
-      const next = index + input.direction
-      if (next < 0 || next >= sections.length) return
+  const register = (index: number, handler: (step: SectionStep) => boolean) => {
+    handlers.current.set(index, handler)
+    return () => {
+      handlers.current.delete(index)
+    }
+  }
 
-      pendingRef.current = next
-      setDestination(next)
-    },
-    [flow, sections.length]
-  )
+  const step = (input: SectionStep) => {
+    if (phaseRef.current === "about") {
+      handlers.current.get(1)?.(input)
+    } else if (
+      phaseRef.current === "hero" &&
+      input.direction === 1 &&
+      input.axis !== "horizontal" &&
+      !handlers.current.get(0)?.(input)
+    ) {
+      changePhase("cover")
+    }
+  }
 
-  const isTransitioning = useCallback(() => pendingRef.current !== null, [])
-  useSectionGesture(step, isTransitioning, !flow)
+  const finish = useCallback(() => changePhase("flow"), [changePhase])
+  const isTransitioning = useCallback(() => phaseRef.current === "cover", [])
+  useSectionGesture(step, isTransitioning, phase !== "flow")
+
+  const isLocked = phase !== "flow"
+  useLayoutEffect(() => {
+    if (!isLocked) {
+      startSmoothScroll()
+      return destroySmoothScroll
+    }
+    const root = document.documentElement
+    const restoration = history.scrollRestoration
+    history.scrollRestoration = "manual"
+    root.classList.add("section-scroll-locked")
+    return () => {
+      root.classList.remove("section-scroll-locked")
+      history.scrollRestoration = restoration
+    }
+  }, [isLocked])
 
   useLayoutEffect(() => {
-    if (!flow) return
-    startSmoothScroll()
-    window.scrollTo(0, window.innerHeight)
-  }, [flow])
+    const panel = about.current
+    if (phase === "about") panel?.focus({ preventScroll: true })
+    if (phase !== "cover" || !panel) return
 
-  useLayoutEffect(() => {
-    if (destination === null) {
-      if (active !== 0 || pendingRef.current !== null) {
-        panels.current[active]?.focus({ preventScroll: true })
-      }
-      pendingRef.current = null
-      return
-    }
-
-    const panel = panels.current[Math.max(active, destination)]
-    if (!panel) return
-    const isForward = destination > active
-    const finish = () => {
-      activeRef.current = destination
-      setActive(destination)
-      setDestination(null)
-      if (destination === 1) setFlow(true)
-    }
-
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      finish()
-      return
-    }
-
-    const animation = gsap.fromTo(
-      panel,
-      { yPercent: isForward ? 100 : 0 },
-      {
-        yPercent: isForward ? 0 : 100,
-        duration: 0.85,
-        ease: "power3.inOut",
-        onComplete: finish
-      }
-    )
+    const scroll = { y: window.scrollY }
+    const destination = scroll.y + panel.getBoundingClientRect().top
+    // The About panel moves through its actual document coordinates while Hero
+    // stays behind it. Releasing Hero's sticky position cannot move About.
+    const animation = gsap.to(scroll, {
+      y: destination,
+      duration: 0.85,
+      ease: "power3.inOut",
+      onUpdate: () => window.scrollTo(0, scroll.y),
+      onComplete: () => changePhase("about")
+    })
     return () => {
       animation.kill()
-      gsap.set(panel, { clearProps: "transform" })
     }
-  }, [active, destination])
+  }, [changePhase, phase])
 
-  return flow ? (
-    <div className="relative isolate w-full">
-      {sections.map(({ id, content }, index) => (
-        <SectionNavigationContext.Provider
-          key={id}
-          value={{ index, register, phase: "active" }}
-        >
-          <div data-section={id}>{content}</div>
-        </SectionNavigationContext.Provider>
-      ))}
-    </div>
-  ) : (
-    <div className="relative isolate h-svh w-full touch-pinch-zoom overflow-clip">
-      {sections.slice(0, 2).map(({ id, content }, index) => (
-        <SectionNavigationContext.Provider
-          key={id}
-          value={{
-            index,
-            register,
-            phase:
-              index < active
-                ? "covered"
-                : index === active
-                  ? "active"
+  return (
+    <div className="relative isolate w-full min-w-0 overflow-x-clip">
+      {sections.map(({ id, content }, index) => {
+        const isHero = index === 0
+        const isAbout = index === 1
+        const isActive =
+          phase === "flow" ||
+          (phase === "hero" && isHero) ||
+          (phase === "about" && isAbout)
+        return (
+          <SectionNavigationContext.Provider
+            key={id}
+            value={{
+              index,
+              register,
+              finish,
+              phase: isActive
+                ? "active"
+                : phase === "cover" && isAbout
+                  ? "entering"
                   : "before"
-          }}
-        >
-          <div
-            ref={(panel) => {
-              panels.current[index] = panel
             }}
-            hidden={index > Math.max(active, destination ?? active)}
-            inert={index !== active || destination !== null}
-            tabIndex={-1}
-            className="section-panel absolute inset-0 touch-pinch-zoom overflow-x-hidden overflow-y-auto overscroll-contain outline-none"
           >
-            {content}
-          </div>
-        </SectionNavigationContext.Provider>
-      ))}
+            <div
+              ref={isAbout ? about : undefined}
+              data-section={id}
+              inert={!isActive}
+              tabIndex={isAbout ? -1 : undefined}
+              className={
+                isHero && phase === "cover"
+                  ? "sticky top-0"
+                  : "relative outline-none"
+              }
+            >
+              {content}
+            </div>
+          </SectionNavigationContext.Provider>
+        )
+      })}
     </div>
   )
 }

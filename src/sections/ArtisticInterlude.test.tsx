@@ -37,8 +37,9 @@ describe("ArtisticInterlude", () => {
 
     expect(words).toHaveLength(7)
     expect(flowers).toHaveLength(12)
+    for (const flower of flowers) expect(flower).toBeVisible()
     for (const word of words) {
-      expect(word).toHaveStyle({ opacity: "1" })
+      expect(word).toBeVisible()
     }
   })
 })

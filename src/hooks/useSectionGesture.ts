@@ -1,58 +1,47 @@
-import { useEffect } from "react"
+import { useEffect, useEffectEvent } from "react"
 import type { SectionStep } from "./useSectionNavigation"
 
 const gestureThreshold = 18
 const wheelIdle = 120
-const maxWheelBurst = 1000
 
 function useSectionGesture(
   onStep: (step: SectionStep) => void,
   isTransitioning: () => boolean,
-  enabled = true
+  enabled: boolean
 ) {
+  const dispatchStep = useEffectEvent(onStep)
+  const isEnabled = useEffectEvent(() => enabled)
   useEffect(() => {
-    if (!enabled) return
     let wheelDistance = 0
     let wheelAxis: "horizontal" | "vertical" = "vertical"
     let wheelConsumed = false
     let wheelTimer: number | undefined
-    let wheelBurstStartedAt = 0
-    let transitionStartedAt = 0
     let touchOrigin: { id: number; x: number; y: number } | undefined
 
     const resetWheel = () => {
       wheelDistance = 0
       wheelConsumed = false
       wheelTimer = undefined
-      wheelBurstStartedAt = 0
     }
 
     const scheduleWheelReset = () => {
       window.clearTimeout(wheelTimer)
-      const burstAge = Date.now() - wheelBurstStartedAt
-      if (wheelConsumed && burstAge >= maxWheelBurst) {
-        resetWheel()
-        return
-      }
       wheelTimer = window.setTimeout(resetWheel, wheelIdle)
     }
 
     const handleWheel = (event: WheelEvent) => {
       if (event.ctrlKey || (!event.deltaY && !event.deltaX)) return
-      event.preventDefault()
-      if (isTransitioning()) {
-        const now = Date.now()
-        if (transitionStartedAt === 0) transitionStartedAt = now
-        if (now - transitionStartedAt >= maxWheelBurst) return
-        if (!wheelConsumed) {
-          wheelConsumed = true
-          wheelBurstStartedAt = now
+      if (!isEnabled()) {
+        // Keep the final reveal's wheel momentum away from Lenis until idle.
+        if (wheelConsumed) {
+          event.preventDefault()
+          event.stopImmediatePropagation()
+          scheduleWheelReset()
         }
-        scheduleWheelReset()
         return
       }
-
-      transitionStartedAt = 0
+      event.preventDefault()
+      if (isTransitioning()) wheelConsumed = true
       scheduleWheelReset()
       if (wheelConsumed) return
 
@@ -76,12 +65,11 @@ function useSectionGesture(
       }
 
       wheelConsumed = true
-      wheelBurstStartedAt = Date.now()
-      scheduleWheelReset()
-      onStep({ direction: wheelDistance > 0 ? 1 : -1, axis })
+      dispatchStep({ direction: wheelDistance > 0 ? 1 : -1, axis })
     }
 
     const handleTouchStart = (event: TouchEvent) => {
+      if (!isEnabled()) return
       const touch = event.touches[0]
       touchOrigin =
         event.touches.length === 1 && touch && !isTransitioning()
@@ -90,7 +78,7 @@ function useSectionGesture(
     }
 
     const handleTouchMove = (event: TouchEvent) => {
-      if (!touchOrigin) return
+      if (!isEnabled() || !touchOrigin) return
       const touch = event.changedTouches[0]
       if (!touch || touch.identifier !== touchOrigin.id) return
       const dx = touchOrigin.x - touch.clientX
@@ -101,7 +89,7 @@ function useSectionGesture(
       event.preventDefault()
 
       touchOrigin = undefined
-      onStep({
+      dispatchStep({
         direction: distance > 0 ? 1 : -1,
         axis: horizontal ? "horizontal" : "vertical"
       })
@@ -113,6 +101,7 @@ function useSectionGesture(
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (
+        !isEnabled() ||
         event.defaultPrevented ||
         event.ctrlKey ||
         event.metaKey ||
@@ -142,10 +131,13 @@ function useSectionGesture(
       if (!Object.hasOwn(step, event.key)) return
 
       event.preventDefault()
-      if (!event.repeat) onStep(step[event.key as keyof typeof step])
+      if (!event.repeat) dispatchStep(step[event.key as keyof typeof step])
     }
 
-    window.addEventListener("wheel", handleWheel, { passive: false })
+    window.addEventListener("wheel", handleWheel, {
+      capture: true,
+      passive: false
+    })
     window.addEventListener("touchstart", handleTouchStart, { passive: true })
     window.addEventListener("touchmove", handleTouchMove, { passive: false })
     window.addEventListener("touchend", clearTouch)
@@ -153,14 +145,14 @@ function useSectionGesture(
     window.addEventListener("keydown", handleKeyDown)
     return () => {
       window.clearTimeout(wheelTimer)
-      window.removeEventListener("wheel", handleWheel)
+      window.removeEventListener("wheel", handleWheel, true)
       window.removeEventListener("touchstart", handleTouchStart)
       window.removeEventListener("touchmove", handleTouchMove)
       window.removeEventListener("touchend", clearTouch)
       window.removeEventListener("touchcancel", clearTouch)
       window.removeEventListener("keydown", handleKeyDown)
     }
-  }, [enabled, isTransitioning, onStep])
+  }, [isTransitioning])
 }
 
 export default useSectionGesture

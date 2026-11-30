@@ -8,7 +8,8 @@ export type SectionStep = {
 type StepHandler = (step: SectionStep) => boolean
 
 type SectionNavigation = {
-  phase: "before" | "active" | "covered"
+  phase: "before" | "entering" | "active"
+  finish: () => void
   index: number
   register: (index: number, handler: StepHandler) => () => void
 }
@@ -17,8 +18,8 @@ export const SectionNavigationContext = createContext<SectionNavigation | null>(
   null
 )
 
-export function useSectionPhase() {
-  return useContext(SectionNavigationContext)?.phase ?? "active"
+export function useSectionNavigation() {
+  return useContext(SectionNavigationContext)
 }
 
 export function useSectionStep(handler: StepHandler) {

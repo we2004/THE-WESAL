@@ -57,12 +57,12 @@ html.lenis body {
   overflow: hidden;
 }
 
-.section-panel {
-  scrollbar-width: none;
+html {
+  scrollbar-gutter: stable;
 }
 
-.section-panel::-webkit-scrollbar {
-  display: none;
+html.section-scroll-locked {
+  overflow-y: hidden;
 }
 
 .intro-grid {

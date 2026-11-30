@@ -30,6 +30,13 @@ export function startSmoothScroll() {
   ScrollTrigger.refresh()
 }
 
+export function destroySmoothScroll() {
+  if (tickerCallback) gsap.ticker.remove(tickerCallback)
+  tickerCallback = null
+  lenis?.destroy()
+  lenis = null
+}
+
 export function stopSmoothScroll() {
   lenis?.stop()
 }

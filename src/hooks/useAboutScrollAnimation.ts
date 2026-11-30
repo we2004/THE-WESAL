@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, type RefObject } from "react"
 import { gsap } from "gsap"
-import { ScrollTrigger } from "gsap/ScrollTrigger"
+import { useSectionNavigation, useSectionStep } from "./useSectionNavigation"
 
 type AboutScrollRefs = {
   sectionRef: RefObject<HTMLElement | null>
@@ -15,77 +15,78 @@ function useAboutScrollAnimation({
   titleRef,
   paragraphRefs
 }: AboutScrollRefs) {
+  const navigation = useSectionNavigation()
+  const phase = navigation?.phase
+  const finish = navigation?.finish
   const completed = useRef(false)
-  const trigger = useRef<ScrollTrigger | null>(null)
+  const drawing = useRef<gsap.core.Tween | null>(null)
+  const reveal = useRef<gsap.core.Timeline | null>(null)
 
   useLayoutEffect(() => {
     const section = sectionRef.current
     const path = pathRef.current
     const title = titleRef.current
     const paragraphs = paragraphRefs.current
-    if (!section || !path || !title || paragraphs.length !== 3) return
+    if (
+      !finish ||
+      !section ||
+      !path ||
+      !title ||
+      paragraphs.length !== 3 ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return
 
-    const pathLength = path.getTotalLength()
-    gsap.registerPlugin(ScrollTrigger)
     const context = gsap.context(() => {
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        gsap.set(path, { strokeDasharray: pathLength, strokeDashoffset: 0 })
-        gsap.set([title, ...paragraphs], {
-          opacity: 1,
-          clipPath: "inset(0% 0% 0% 0%)"
-        })
-        completed.current = true
-        return
-      }
-
+      const pathLength = path.getTotalLength()
       gsap.set(path, {
         strokeDasharray: pathLength,
         strokeDashoffset: pathLength
       })
-      gsap.set(title, { opacity: 0 })
-      gsap.set(paragraphs, { opacity: 0, clipPath: "inset(100% 0% 0% 0%)" })
+      drawing.current = gsap.to(path, {
+        paused: true,
+        strokeDashoffset: 0,
+        duration: 1.2,
+        ease: "power1.inOut"
+      })
 
-      const reveal = gsap.timeline({ paused: true })
-      reveal
-        .to(title, { opacity: 1, duration: 0.34, ease: "power1.out" })
-        .to(
-          paragraphs,
-          {
-            opacity: 1,
-            clipPath: "inset(0% 0% 0% 0%)",
-            duration: 0.42,
-            stagger: 0.34,
-            ease: "power1.out"
-          },
-          0.38
-        )
-        .to(
-          path,
-          { strokeDashoffset: 0, duration: 1.2, ease: "power1.inOut" },
-          0.08
-        )
-
-      trigger.current = ScrollTrigger.create({
-        trigger: section,
-        start: "top top",
-        end: "+=260%",
-        pin: true,
-        scrub: 0.55,
-        invalidateOnRefresh: true,
-        anticipatePin: 1,
-        animation: reveal,
-        onUpdate: (self) => {
-          if (self.progress >= 0.995) completed.current = true
+      const blocks = [title, ...paragraphs]
+      gsap.set(blocks, { opacity: 0 })
+      const sequence = gsap.timeline({
+        paused: true,
+        onComplete: () => {
+          completed.current = true
+          finish()
         }
       })
+      blocks.forEach((block, index) => {
+        sequence.to(block, { opacity: 1, duration: 0.15, ease: "power1.out" })
+        if (index < blocks.length - 1) sequence.addPause()
+      })
+      reveal.current = sequence
     }, section)
 
     return () => {
-      trigger.current?.kill()
-      trigger.current = null
       context.revert()
+      drawing.current = null
+      reveal.current = null
+      completed.current = false
     }
-  }, [paragraphRefs, pathRef, sectionRef, titleRef])
+  }, [finish, paragraphRefs, pathRef, sectionRef, titleRef])
+
+  useLayoutEffect(() => {
+    if (phase === "entering" || phase === "active") drawing.current?.play()
+  }, [phase])
+
+  useSectionStep(({ axis, direction }) => {
+    const sequence = reveal.current
+    if (completed.current || !sequence) return false
+    if (axis === "horizontal" || direction < 0 || !sequence.paused())
+      return true
+
+    sequence.play()
+    return true
+  })
 }
 
 export default useAboutScrollAnimation

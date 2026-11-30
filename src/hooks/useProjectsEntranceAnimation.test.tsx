@@ -33,9 +33,9 @@ describe("useProjectsEntranceAnimation", () => {
     renderHook(() => useProjectsEntranceAnimation(refs))
 
     expect(timelineFactory).not.toHaveBeenCalled()
-    expect(refs.markerRef.current.style.visibility).toBe("inherit")
+    expect(refs.markerRef.current.style.visibility).toBe("")
     for (const poster of refs.posterRefs.current) {
-      expect(poster.style.visibility).toBe("inherit")
+      expect(poster.style.visibility).toBe("")
     }
   })
 })

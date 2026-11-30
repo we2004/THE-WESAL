@@ -45,7 +45,7 @@ function ProjectsSection() {
   return (
     <section
       ref={sectionRef}
-      className="relative isolate min-h-svh overflow-x-hidden bg-dusty-blue text-deep-slate"
+      className="relative isolate min-h-svh overflow-x-clip bg-dusty-blue text-deep-slate"
       aria-labelledby="projects-title"
     >
       <GrainOverlay
