@@ -5,13 +5,30 @@ import useContactEntranceAnimation from "../hooks/useContactEntranceAnimation"
 import { getSmoothScroll } from "../hooks/useSmoothScroll"
 
 const contactLinks = [
-  { label: "Email", href: "mailto:wsalasmayl363@gmail.com", external: false },
   {
-    label: "LinkedIn",
-    href: "https://www.linkedin.com/in/wesal-ismail-410372330/",
-    external: true
+    label: "email",
+    href: "mailto:wsalasmayl363@gmail.com",
+    external: false,
+    width: "w-36",
+    outline:
+      "M10 40 C7 24 31 12 72 11 C113 7 165 9 186 28 C201 43 182 57 154 63 C122 71 70 67 39 61 C20 57 11 50 10 40 Z"
   },
-  { label: "GitHub", href: "https://github.com/we2004", external: true }
+  {
+    label: "linkedin",
+    href: "https://www.linkedin.com/in/wesal-ismail-410372330/",
+    external: true,
+    width: "w-44",
+    outline:
+      "M11 37 C11 18 43 8 83 11 C126 7 173 14 189 31 C201 46 177 61 146 65 C108 70 56 66 29 56 C16 51 10 45 11 37 Z"
+  },
+  {
+    label: "github",
+    href: "https://github.com/we2004",
+    external: true,
+    width: "w-40",
+    outline:
+      "M13 40 C7 26 34 12 66 12 C109 7 165 11 184 25 C202 39 185 55 158 63 C125 72 71 68 42 62 C25 58 16 50 13 40 Z"
+  }
 ]
 
 function handleBackToTop(event: MouseEvent<HTMLAnchorElement>) {
@@ -76,22 +93,41 @@ function ContactSection() {
             >
               Something thoughtful, creative, or just a little different.
             </p>
-            <ul className="mt-[clamp(1.5rem,5svh,3.5rem)] grid grid-cols-3 gap-[clamp(0.5rem,2.5vw,2.75rem)]">
-              {contactLinks.map(({ label, href, external }) => (
+            <ul className="mt-[clamp(1.5rem,5svh,3.5rem)] flex flex-wrap items-center gap-x-[clamp(0.5rem,1.8vw,1.25rem)] gap-y-4">
+              {contactLinks.map(({ label, href, external, width, outline }) => (
                 <li
                   key={label}
                   data-contact-detail
+                  className="shrink-0"
                 >
                   <a
                     href={href}
                     target={external ? "_blank" : undefined}
                     rel={external ? "noopener noreferrer" : undefined}
-                    className="group flex items-center justify-between gap-1 border-b border-warm-ivory/35 py-2 text-[clamp(0.6875rem,1.3vw,1.125rem)] tracking-[0.12em] uppercase hover:border-warm-earth focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-warm-earth"
+                    className={`group relative inline-grid h-16 ${width} place-items-center text-[clamp(1rem,1.3vw,1.2rem)] font-light tracking-[0.01em] text-warm-ivory no-underline focus-visible:outline-none`}
                   >
-                    {label}
+                    <svg
+                      aria-hidden="true"
+                      focusable="false"
+                      viewBox="0 0 200 76"
+                      preserveAspectRatio="none"
+                      className="pointer-events-none absolute inset-0 size-full origin-center motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-out motion-safe:group-hover:-rotate-1 motion-safe:group-focus-visible:-rotate-1"
+                    >
+                      <path
+                        d={outline}
+                        fill="none"
+                        stroke="var(--color-warm-earth)"
+                        strokeWidth="1.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        vectorEffect="non-scaling-stroke"
+                        className="motion-safe:transition-colors motion-safe:duration-300 group-hover:stroke-warm-ivory group-focus-visible:stroke-warm-ivory"
+                      />
+                    </svg>
+                    <span className="relative">{label}</span>
                     <span
                       aria-hidden="true"
-                      className="text-[1.35em] leading-none text-warm-earth motion-safe:transition-transform motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5 rtl:rotate-[-90deg]"
+                      className="absolute -end-1 -top-1 text-[1.2em] leading-none text-warm-ivory motion-safe:transition-transform motion-safe:group-hover:-translate-y-0.5 motion-safe:group-hover:translate-x-0.5 rtl:rotate-[-90deg]"
                     >
                       ↗
                     </span>
