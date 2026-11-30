@@ -5,6 +5,7 @@ import ProjectsSection from "./sections/ProjectsSection"
 import ArtisticInterlude from "./sections/ArtisticInterlude"
 import SkillsSection from "./sections/SkillsSection"
 import ExperienceSection from "./sections/ExperienceSection"
+import ContactSection from "./sections/ContactSection"
 
 function App() {
   return (
@@ -15,7 +16,8 @@ function App() {
         { id: "projects", content: <ProjectsSection /> },
         { id: "artistic-interlude", content: <ArtisticInterlude /> },
         { id: "skills", content: <SkillsSection /> },
-        { id: "experience", content: <ExperienceSection /> }
+        { id: "experience", content: <ExperienceSection /> },
+        { id: "contact", content: <ContactSection /> }
       ]}
     />
   )
