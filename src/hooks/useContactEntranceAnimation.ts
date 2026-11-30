@@ -1,6 +1,10 @@
 ﻿import { useLayoutEffect, type RefObject } from "react"
 import { gsap } from "gsap"
 import { ScrollTrigger } from "gsap/ScrollTrigger"
+import {
+  addSvgDrawingAnimation,
+  prepareSvgPathsForDrawing
+} from "../utils/svgDrawing"
 
 function useContactEntranceAnimation(
   sectionRef: RefObject<HTMLElement | null>
@@ -28,10 +32,8 @@ function useContactEntranceAnimation(
       gsap.set([...intro, ...title, ...details], { opacity: 0 })
       gsap.set(title, { y: 18 })
 
-      for (const path of [...flower, ...butterflies]) {
-        const length = path.getTotalLength()
-        gsap.set(path, { strokeDasharray: length, strokeDashoffset: length })
-      }
+      const artworkPaths = [...flower, ...butterflies]
+      prepareSvgPathsForDrawing(artworkPaths)
 
       const entrance = gsap.timeline({ paused: true })
       entrance
@@ -58,26 +60,21 @@ function useContactEntranceAnimation(
           { opacity: 1, duration: 0.4, stagger: 0.07, ease: "power2.out" },
           0.72
         )
-        .to(
-          flower,
-          {
-            strokeDashoffset: 0,
-            duration: 3.4,
-            stagger: 0.1,
-            ease: "power1.inOut"
-          },
-          "drawArtwork"
-        )
-        .to(
-          butterflies,
-          {
-            strokeDashoffset: 0,
-            duration: 1.3,
-            stagger: 0.33,
-            ease: "power1.inOut"
-          },
-          "drawArtwork"
-        )
+
+      addSvgDrawingAnimation(
+        entrance,
+        Array.from(flower),
+        "drawArtwork",
+        3.4,
+        0.1
+      )
+      addSvgDrawingAnimation(
+        entrance,
+        Array.from(butterflies),
+        "drawArtwork",
+        1.3,
+        0.33
+      )
 
       ScrollTrigger.create({
         trigger: section,
