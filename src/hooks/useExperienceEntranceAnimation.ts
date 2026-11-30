@@ -54,18 +54,27 @@ function useExperienceEntranceAnimation(
           0.36
         )
         .to(panel, { opacity: 1, duration: 0.42, ease: "power2.out" }, 0.59)
-        .to(flowers, {
-          strokeDashoffset: 0,
-          duration: 3.4,
-          stagger: 0.1,
-          ease: "power1.inOut"
-        })
-        .to(butterflies, {
-          strokeDashoffset: 0,
-          duration: 1.3,
-          stagger: 0.33,
-          ease: "power1.inOut"
-        })
+        .addLabel("drawArtwork")
+        .to(
+          flowers,
+          {
+            strokeDashoffset: 0,
+            duration: 3.4,
+            stagger: 0.1,
+            ease: "power1.inOut"
+          },
+          "drawArtwork"
+        )
+        .to(
+          butterflies,
+          {
+            strokeDashoffset: 0,
+            duration: 1.3,
+            stagger: 0.33,
+            ease: "power1.inOut"
+          },
+          "drawArtwork"
+        )
 
       ScrollTrigger.create({
         trigger: section,

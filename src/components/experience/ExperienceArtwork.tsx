@@ -1,16 +1,10 @@
-const flowers = [
-  {
-    transform: "translate(84 184) scale(.64)",
-    d: "M0 0 C-12 -30 -16 -54 -7 -76 C-31 -80 -48 -64 -7 -76 C-1 -103 38 -120 28 -165 C-9 -151 -54 -175 -33 -192 C-18 -204 9 -184 28 -165 C8 -199 17 -235 35 -230 C57 -223 45 -187 28 -165 C56 -191 90 -187 85 -172 C80 -155 48 -156 28 -165"
-  },
-  {
-    transform: "translate(166 192) scale(.5)",
-    d: "M0 0 C12 -33 -2 -61 -8 -83 C-37 -109 -63 -98 -8 -83 C-22 -125 -39 -147 -23 -185 C-50 -175 -82 -197 -68 -213 C-53 -225 -35 -199 -23 -185 C-38 -216 -22 -244 -7 -233 C7 -221 -6 -199 -23 -185 C-2 -210 29 -213 34 -198 C39 -185 0 -179 -23 -185"
-  },
-  {
-    transform: "translate(225 182) scale(.4)",
-    d: "M0 0 C-18 -49 -11 -91 14 -136 C25 -158 28 -176 21 -193 C-8 -184 -36 -197 -25 -208 C-11 -218 9 -204 21 -193 C9 -222 21 -246 36 -235 C49 -225 34 -204 21 -193 C42 -210 66 -206 63 -194 C60 -182 37 -185 21 -193"
-  }
+const flowerPaths = [
+  "M20 210 C19 187 32 175 28 158 C18 153 13 142 14 133 C21 135 26 139 28 145 C29 137 34 130 41 126 C45 143 39 154 28 158",
+  "M56 210 C43 174 63 145 59 116 C45 107 36 105 40 114 C44 125 54 125 59 116 C57 94 67 79 71 59 C52 57 40 45 40 28 C47 38 58 25 68 33 C79 24 88 41 103 32 C101 48 87 59 71 59",
+  "M99 210 C104 182 91 163 100 144 C107 128 122 125 127 138 C129 145 127 149 134 154 C128 155 126 162 120 159 C114 161 111 155 105 157 C111 151 108 143 111 137",
+  "M150 210 C162 182 145 160 151 137 C167 127 181 129 175 136 C168 144 158 145 151 137 C155 116 147 102 151 79 C145 78 142 73 144 68 C146 62 153 61 158 65 C163 70 159 78 151 79 C138 91 131 85 144 75 C126 79 123 68 143 68 C128 56 137 49 146 64 C143 46 154 46 153 63 C164 48 174 56 158 66 C177 61 179 72 160 72 C174 83 166 90 157 77",
+  "M200 210 C192 193 204 185 202 170 C201 161 194 155 196 147 C196 139 200 133 207 130 C212 138 215 148 211 156 C209 162 205 165 202 170",
+  "M244 210 C230 186 237 159 245 140 C230 130 223 130 225 137 C227 147 238 150 245 140 C257 114 251 91 247 78 C231 81 215 74 214 64 C224 68 235 63 244 72 C236 59 239 46 245 39 C254 48 256 65 249 74 C259 62 272 59 281 62 C277 74 260 82 247 78"
 ]
 
 const butterflyPath =
@@ -22,7 +16,7 @@ function ExperienceArtwork() {
       aria-hidden="true"
       focusable="false"
       viewBox="0 0 365 210"
-      className="pointer-events-none mx-auto w-full max-w-[25rem] self-end md:col-start-1 md:row-start-2"
+      className="pointer-events-none w-full max-w-[25rem] self-end justify-self-start md:col-start-1 md:row-start-2"
       fill="none"
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -31,30 +25,29 @@ function ExperienceArtwork() {
         className="stroke-burnt-ochre"
         strokeWidth="2"
       >
-        {flowers.map(({ d, transform }) => (
+        {flowerPaths.map((d) => (
           <path
-            key={transform}
+            key={d}
             data-experience-flower
             d={d}
-            transform={transform}
             vectorEffect="non-scaling-stroke"
           />
         ))}
       </g>
       <g
         className="stroke-deep-slate"
-        strokeWidth="1.45"
+        strokeWidth="1.1"
       >
         <path
           data-experience-butterfly
           d={butterflyPath}
-          transform="translate(239 61) rotate(-21) scale(.86)"
+          transform="translate(122 45) rotate(-21) scale(.44)"
           vectorEffect="non-scaling-stroke"
         />
         <path
           data-experience-butterfly
           d={butterflyPath}
-          transform="translate(305 40) rotate(28) scale(.56)"
+          transform="translate(298 96) rotate(28) scale(.32)"
           vectorEffect="non-scaling-stroke"
         />
       </g>
