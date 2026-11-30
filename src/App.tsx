@@ -3,6 +3,7 @@ import IntroHero from "./sections/IntroHero"
 import AboutSection from "./sections/AboutSection"
 import ProjectsSection from "./sections/ProjectsSection"
 import ArtisticInterlude from "./sections/ArtisticInterlude"
+import SkillsSection from "./sections/SkillsSection"
 
 function App() {
   return (
@@ -11,7 +12,8 @@ function App() {
         { id: "hero", content: <IntroHero /> },
         { id: "about", content: <AboutSection /> },
         { id: "projects", content: <ProjectsSection /> },
-        { id: "artistic-interlude", content: <ArtisticInterlude /> }
+        { id: "artistic-interlude", content: <ArtisticInterlude /> },
+        { id: "skills", content: <SkillsSection /> }
       ]}
     />
   )
