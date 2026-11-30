@@ -46,7 +46,7 @@ function useAboutScrollAnimation({
       drawing.current = gsap.to(path, {
         paused: true,
         strokeDashoffset: 0,
-        duration: 1.2,
+        duration: 4.5,
         ease: "power1.inOut"
       })
 
@@ -60,7 +60,11 @@ function useAboutScrollAnimation({
         }
       })
       blocks.forEach((block, index) => {
-        sequence.to(block, { opacity: 1, duration: 0.15, ease: "power1.out" })
+        sequence.to(block, {
+          opacity: 1,
+          duration: index === 0 ? 0.34 : 0.42,
+          ease: "power1.out"
+        })
         if (index < blocks.length - 1) sequence.addPause()
       })
       reveal.current = sequence

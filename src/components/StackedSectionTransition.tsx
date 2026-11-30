@@ -13,14 +13,15 @@ import {
 } from "../hooks/useSectionNavigation"
 import {
   startSmoothScroll,
-  destroySmoothScroll
+  destroySmoothScroll,
+  getSmoothScroll
 } from "../hooks/useSmoothScroll"
 
 type StackedSectionTransitionProps = {
   sections: { id: string; content: ReactNode }[]
 }
 
-type Phase = "hero" | "cover" | "about" | "flow"
+type Phase = "hero" | "cover" | "about" | "release" | "flow"
 
 function StackedSectionTransition({ sections }: StackedSectionTransitionProps) {
   const about = useRef<HTMLDivElement>(null)
@@ -58,44 +59,64 @@ function StackedSectionTransition({ sections }: StackedSectionTransitionProps) {
     }
   }
 
-  const finish = useCallback(() => changePhase("flow"), [changePhase])
-  const isTransitioning = useCallback(() => phaseRef.current === "cover", [])
-  useSectionGesture(step, isTransitioning, phase !== "flow")
+  const finish = useCallback(() => changePhase("release"), [changePhase])
+  const resumeFlow = () => changePhase("flow")
+  const isTransitioning = useCallback(
+    () => phaseRef.current === "cover" || phaseRef.current === "release",
+    []
+  )
+  useLayoutEffect(() => {
+    startSmoothScroll(0)
+    return destroySmoothScroll
+  }, [])
 
   const isLocked = phase !== "flow"
   useLayoutEffect(() => {
-    if (!isLocked) {
-      startSmoothScroll()
-      return destroySmoothScroll
-    }
+    if (!isLocked) return
     const root = document.documentElement
-    const restoration = history.scrollRestoration
-    history.scrollRestoration = "manual"
-    root.classList.add("section-scroll-locked")
-    return () => {
-      root.classList.remove("section-scroll-locked")
-      history.scrollRestoration = restoration
+    const lenis = getSmoothScroll()
+    if (lenis) {
+      lenis.stop()
+      return () => {
+        if (getSmoothScroll() === lenis) lenis.start()
+      }
     }
+
+    root.classList.add("section-scroll-locked")
+    return () => root.classList.remove("section-scroll-locked")
   }, [isLocked])
+
+  useSectionGesture(
+    step,
+    isTransitioning,
+    phase !== "flow",
+    phase === "release",
+    resumeFlow
+  )
 
   useLayoutEffect(() => {
     const panel = about.current
     if (phase === "about") panel?.focus({ preventScroll: true })
     if (phase !== "cover" || !panel) return
 
-    const scroll = { y: window.scrollY }
-    const destination = scroll.y + panel.getBoundingClientRect().top
-    // The About panel moves through its actual document coordinates while Hero
-    // stays behind it. Releasing Hero's sticky position cannot move About.
-    const animation = gsap.to(scroll, {
-      y: destination,
+    const distance = panel.getBoundingClientRect().top
+    const animation = gsap.to(panel, {
+      y: -distance,
       duration: 0.85,
       ease: "power3.inOut",
-      onUpdate: () => window.scrollTo(0, scroll.y),
-      onComplete: () => changePhase("about")
+      onComplete: () => {
+        // The animated and document positions coincide at the handoff.
+        const destination = window.scrollY + distance
+        const lenis = getSmoothScroll()
+        if (lenis) lenis.scrollTo(destination, { immediate: true, force: true })
+        else window.scrollTo(0, destination)
+        gsap.set(panel, { clearProps: "transform" })
+        changePhase("about")
+      }
     })
     return () => {
       animation.kill()
+      gsap.set(panel, { clearProps: "transform" })
     }
   }, [changePhase, phase])
 
@@ -107,7 +128,7 @@ function StackedSectionTransition({ sections }: StackedSectionTransitionProps) {
         const isActive =
           phase === "flow" ||
           (phase === "hero" && isHero) ||
-          (phase === "about" && isAbout)
+          ((phase === "about" || phase === "release") && isAbout)
         return (
           <SectionNavigationContext.Provider
             key={id}
@@ -127,11 +148,7 @@ function StackedSectionTransition({ sections }: StackedSectionTransitionProps) {
               data-section={id}
               inert={!isActive}
               tabIndex={isAbout ? -1 : undefined}
-              className={
-                isHero && phase === "cover"
-                  ? "sticky top-0"
-                  : "relative outline-none"
-              }
+              className="relative outline-none"
             >
               {content}
             </div>

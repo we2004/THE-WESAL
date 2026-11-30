@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent } from "react"
+import { useEffectEvent, useLayoutEffect, useRef } from "react"
 import type { SectionStep } from "./useSectionNavigation"
 
 const gestureThreshold = 18
@@ -7,21 +7,35 @@ const wheelIdle = 120
 function useSectionGesture(
   onStep: (step: SectionStep) => void,
   isTransitioning: () => boolean,
-  enabled: boolean
+  enabled: boolean,
+  releasing: boolean,
+  onRelease: () => void
 ) {
   const dispatchStep = useEffectEvent(onStep)
-  const isEnabled = useEffectEvent(() => enabled)
-  useEffect(() => {
+  const release = useEffectEvent(() => {
+    if (releasing) onRelease()
+  })
+  const releaseWhenIdle = useRef<(() => void) | null>(null)
+
+  useLayoutEffect(() => {
+    if (!enabled) return
     let wheelDistance = 0
     let wheelAxis: "horizontal" | "vertical" = "vertical"
     let wheelConsumed = false
     let wheelTimer: number | undefined
+    let touchActive = false
     let touchOrigin: { id: number; x: number; y: number } | undefined
+
+    const checkIdle = () => {
+      if (wheelTimer === undefined && !touchActive) release()
+    }
+    releaseWhenIdle.current = checkIdle
 
     const resetWheel = () => {
       wheelDistance = 0
       wheelConsumed = false
       wheelTimer = undefined
+      checkIdle()
     }
 
     const scheduleWheelReset = () => {
@@ -31,16 +45,8 @@ function useSectionGesture(
 
     const handleWheel = (event: WheelEvent) => {
       if (event.ctrlKey || (!event.deltaY && !event.deltaX)) return
-      if (!isEnabled()) {
-        // Keep the final reveal's wheel momentum away from Lenis until idle.
-        if (wheelConsumed) {
-          event.preventDefault()
-          event.stopImmediatePropagation()
-          scheduleWheelReset()
-        }
-        return
-      }
       event.preventDefault()
+      event.stopImmediatePropagation()
       if (isTransitioning()) wheelConsumed = true
       scheduleWheelReset()
       if (wheelConsumed) return
@@ -69,7 +75,7 @@ function useSectionGesture(
     }
 
     const handleTouchStart = (event: TouchEvent) => {
-      if (!isEnabled()) return
+      touchActive = event.touches.length > 0
       const touch = event.touches[0]
       touchOrigin =
         event.touches.length === 1 && touch && !isTransitioning()
@@ -78,7 +84,7 @@ function useSectionGesture(
     }
 
     const handleTouchMove = (event: TouchEvent) => {
-      if (!isEnabled() || !touchOrigin) return
+      if (!touchOrigin) return
       const touch = event.changedTouches[0]
       if (!touch || touch.identifier !== touchOrigin.id) return
       const dx = touchOrigin.x - touch.clientX
@@ -95,13 +101,14 @@ function useSectionGesture(
       })
     }
 
-    const clearTouch = () => {
+    const clearTouch = (event: TouchEvent) => {
       touchOrigin = undefined
+      touchActive = event.touches.length > 0
+      checkIdle()
     }
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (
-        !isEnabled() ||
         event.defaultPrevented ||
         event.ctrlKey ||
         event.metaKey ||
@@ -144,6 +151,7 @@ function useSectionGesture(
     window.addEventListener("touchcancel", clearTouch)
     window.addEventListener("keydown", handleKeyDown)
     return () => {
+      releaseWhenIdle.current = null
       window.clearTimeout(wheelTimer)
       window.removeEventListener("wheel", handleWheel, true)
       window.removeEventListener("touchstart", handleTouchStart)
@@ -152,7 +160,11 @@ function useSectionGesture(
       window.removeEventListener("touchcancel", clearTouch)
       window.removeEventListener("keydown", handleKeyDown)
     }
-  }, [isTransitioning])
+  }, [enabled, isTransitioning])
+
+  useLayoutEffect(() => {
+    if (releasing) releaseWhenIdle.current?.()
+  }, [releasing])
 }
 
 export default useSectionGesture

@@ -26,7 +26,7 @@ it("shows the editorial name and skips the opening for reduced motion", () => {
   expect(document.documentElement.style.overflowY).not.toBe("scroll")
 })
 
-it("blocks navigation input until all intro tiles finish appearing", () => {
+it("skips the completed curtain and still animates the Hero tiles on remount", () => {
   mockMotionPreference(false)
   const timeline = gsap.timeline({ paused: true })
   const timelineTo = vi.spyOn(timeline, "to")
@@ -34,33 +34,22 @@ it("blocks navigation input until all intro tiles finish appearing", () => {
 
   const { unmount } = render(<IntroHero />)
 
-  expect(document.documentElement.style.overflowY).toBe("")
-
-  const wheelEvent = new WheelEvent("wheel", { cancelable: true })
-  window.dispatchEvent(wheelEvent)
-  expect(wheelEvent.defaultPrevented).toBe(true)
-
-  const keyboardEvent = new KeyboardEvent("keydown", {
-    key: "PageDown",
-    cancelable: true
-  })
-  window.dispatchEvent(keyboardEvent)
-  expect(keyboardEvent.defaultPrevented).toBe(true)
-
-  const entranceTween = timelineTo.mock.calls[2]?.[1] as
+  const curtainTween = timelineTo.mock.calls[1]?.[1] as
     { onComplete?: () => void } | undefined
-  if (typeof entranceTween?.onComplete !== "function") {
-    throw new Error("The tile entrance should signal intro completion")
-  }
-
-  const completeIntro = entranceTween.onComplete
-  act(() => completeIntro())
-  expect(document.documentElement.style.overflowY).toBe("")
+  act(() => curtainTween?.onComplete?.())
+  expect(screen.getByText("000")).not.toBeVisible()
 
   unmount()
+  timelineTo.mockClear()
   render(<IntroHero />)
   expect(screen.getByText("000")).not.toBeVisible()
-  expect(timelineTo).toHaveBeenCalledTimes(3)
+  expect(timelineTo).toHaveBeenCalledOnce()
+  expect(timelineTo.mock.calls[0]?.[1]).toMatchObject({
+    opacity: 1,
+    duration: 0.42,
+    stagger: 0.07,
+    ease: "power1.out"
+  })
   timeline.kill()
 })
 

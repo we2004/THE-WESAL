@@ -12,13 +12,13 @@ function IntroHero() {
   const curtainRef = useRef<HTMLDivElement>(null)
   const counterRef = useRef<HTMLSpanElement>(null)
   const tileRefs = useRef<HTMLDivElement[]>([])
-  const isIntroComplete = useIntroSequence({
+  const { isOpeningComplete, isHeroComplete } = useIntroSequence({
     heroRef,
     curtainRef,
     counterRef,
     tileRefs
   })
-  useSectionStep(() => !isIntroComplete)
+  useSectionStep(() => !isHeroComplete)
 
   return (
     <main
@@ -54,7 +54,7 @@ function IntroHero() {
           <SwayTile
             key={`first-${index}`}
             gridClassName="col-span-6"
-            isActive={isIntroComplete}
+            isActive={isHeroComplete}
             tileRef={(element) => {
               if (element) {
                 tileRefs.current[index] = element
@@ -70,7 +70,7 @@ function IntroHero() {
           <SwayTile
             key={`last-${index}`}
             gridClassName="col-span-5"
-            isActive={isIntroComplete}
+            isActive={isHeroComplete}
             tileRef={(element) => {
               if (element) {
                 tileRefs.current[firstName.length + index] = element
@@ -86,7 +86,7 @@ function IntroHero() {
           <SwayTile
             key={`breathing-${index}`}
             gridClassName="col-span-6"
-            isActive={isIntroComplete}
+            isActive={isHeroComplete}
             tileRef={(element) => {
               if (element) {
                 tileRefs.current[firstName.length + lastName.length + index] =
@@ -101,7 +101,7 @@ function IntroHero() {
       <div
         ref={curtainRef}
         aria-hidden="true"
-        hidden={isIntroComplete}
+        hidden={isOpeningComplete}
         className="opening-curtain absolute inset-0 z-20 flex items-end justify-end bg-earth-shadow p-4 xs:p-6 md:p-8"
       >
         <GrainOverlay />

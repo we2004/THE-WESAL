@@ -7,6 +7,7 @@ import StackedSectionTransition from "./StackedSectionTransition"
 
 afterEach(() => {
   vi.restoreAllMocks()
+  vi.unstubAllGlobals()
 })
 
 const sections = [
@@ -17,6 +18,7 @@ const sections = [
 
 it("keeps mounted sections and unlocks at About after four discrete reveals", async () => {
   mockMotionPreference(false)
+  vi.stubGlobal("ResizeObserver", undefined)
   const getTotalLength = Object.getOwnPropertyDescriptor(
     SVGElement.prototype,
     "getTotalLength"

@@ -7,7 +7,7 @@ let tickerCallback: ((time: number) => void) | null = null
 
 gsap.registerPlugin(ScrollTrigger)
 
-export function startSmoothScroll() {
+export function startSmoothScroll(initialPosition?: number) {
   if (
     lenis ||
     typeof ResizeObserver === "undefined" ||
@@ -22,6 +22,11 @@ export function startSmoothScroll() {
     wheelMultiplier: 0.9,
     touchMultiplier: 1
   })
+
+  if (initialPosition !== undefined) {
+    ScrollTrigger.clearScrollMemory("manual")
+    lenis.scrollTo(initialPosition, { immediate: true, force: true })
+  }
 
   tickerCallback = (time: number) => lenis?.raf(time * 1000)
   gsap.ticker.add(tickerCallback)

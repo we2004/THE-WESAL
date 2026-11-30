@@ -22,7 +22,7 @@ function useArtisticInterludeAnimation({
 
     gsap.registerPlugin(ScrollTrigger)
     const context = gsap.context(() => {
-      gsap.set(words, { opacity: 0 })
+      gsap.set(words, { opacity: 0.15 })
       flowers.forEach((flower) => {
         const pathLength = flower.getTotalLength()
         gsap.set(flower, {
@@ -36,8 +36,8 @@ function useArtisticInterludeAnimation({
           words,
           {
             opacity: 1,
-            duration: 0.15,
-            stagger: 0.07,
+            duration: 0.5,
+            stagger: 0.16,
             ease: "power1.out"
           },
           0
