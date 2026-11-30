@@ -7,7 +7,8 @@ const backgrounds = {
   "warm-ivory": "bg-warm-ivory",
   "earth-shadow": "bg-earth-shadow",
   "burnt-ochre": "bg-burnt-ochre",
-  "dusty-blue": "bg-dusty-blue"
+  "dusty-blue": "bg-dusty-blue",
+  "warm-earth": "bg-warm-earth"
 }
 
 const foregrounds = {

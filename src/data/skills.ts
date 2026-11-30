@@ -1,5 +1,10 @@
 type SkillColor =
-  "deep-slate" | "warm-ivory" | "earth-shadow" | "burnt-ochre" | "dusty-blue"
+  | "deep-slate"
+  | "warm-ivory"
+  | "earth-shadow"
+  | "burnt-ochre"
+  | "dusty-blue"
+  | "warm-earth"
 
 export type Skill = {
   name: string
@@ -39,13 +44,13 @@ export const skillCategories: { title: string; skills: Skill[] }[] = [
       {
         name: "CSS",
         mark: { icon: "css3" },
-        colors: ["dusty-blue", "deep-slate"],
+        colors: ["deep-slate", "warm-ivory"],
         rotation: -6
       },
       {
         name: "Tailwind CSS",
         mark: { icon: "tailwindcss" },
-        colors: ["dusty-blue", "deep-slate"],
+        colors: ["warm-earth", "deep-slate"],
         rotation: 4
       }
     ]
