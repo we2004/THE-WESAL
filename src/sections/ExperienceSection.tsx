@@ -36,19 +36,34 @@ function ExperienceSection() {
             data-experience-role
             className="min-w-0"
           >
-            <p className="text-[clamp(0.6875rem,1.6cqi,0.9375rem)] font-light tracking-[0.19em] text-burnt-ochre">
+            <p
+              data-experience-text
+              className="text-[clamp(0.6875rem,1.6cqi,0.9375rem)] font-light tracking-[0.19em] text-burnt-ochre"
+            >
               01 / FRONTEND
             </p>
-            <h3 className="mt-[0.12em] font-display text-[min(12cqi,6.5rem)] leading-[0.94] tracking-[-0.06em] md:text-[min(7.2cqi,6.5rem)]">
+            <h3
+              data-experience-text
+              className="mt-[0.12em] font-display text-[min(12cqi,6.5rem)] leading-[0.94] tracking-[-0.06em] md:text-[min(7.2cqi,6.5rem)]"
+            >
               DEVELOPER
             </h3>
-            <p className="mt-[0.35em] text-[clamp(0.9375rem,2cqi,1.5rem)] leading-tight font-medium text-burnt-ochre">
+            <p
+              data-experience-text
+              className="mt-[0.35em] text-[clamp(0.9375rem,2cqi,1.5rem)] leading-tight font-medium text-burnt-ochre"
+            >
               Google Developer Group on Campus
             </p>
-            <p className="mt-[0.15em] text-[clamp(0.875rem,1.8cqi,1.375rem)] leading-snug">
+            <p
+              data-experience-text
+              className="mt-[0.15em] text-[clamp(0.875rem,1.8cqi,1.375rem)] leading-snug"
+            >
               University of Jeddah
             </p>
-            <p className="mt-[0.75em] max-w-[40ch] text-[clamp(0.875rem,1.8cqi,1.375rem)] leading-snug">
+            <p
+              data-experience-text
+              className="mt-[0.75em] max-w-[40ch] text-[clamp(0.875rem,1.8cqi,1.375rem)] leading-snug"
+            >
               Contributed to the design and development of the community website
               interfaces.
             </p>
@@ -58,18 +73,29 @@ function ExperienceSection() {
             data-experience-role
             className="min-w-0"
           >
-            <p className="text-[clamp(0.6875rem,1.6cqi,0.9375rem)] font-light tracking-[0.19em] text-burnt-ochre">
+            <p
+              data-experience-text
+              className="text-[clamp(0.6875rem,1.6cqi,0.9375rem)] font-light tracking-[0.19em] text-burnt-ochre"
+            >
               02 / FRONTEND
             </p>
-            <h3 className="mt-[0.12em] font-display text-[min(12cqi,6.5rem)] leading-[0.94] tracking-[-0.06em] text-burnt-ochre md:text-[min(7.2cqi,6.5rem)]">
+            <h3
+              data-experience-text
+              className="mt-[0.12em] font-display text-[min(12cqi,6.5rem)] leading-[0.94] tracking-[-0.06em] text-burnt-ochre md:text-[min(7.2cqi,6.5rem)]"
+            >
               INSTRUCTOR
             </h3>
-            <p className="mt-[0.35em] text-[clamp(0.9375rem,2cqi,1.5rem)] leading-tight font-medium">
+            <p
+              data-experience-text
+              className="mt-[0.35em] text-[clamp(0.9375rem,2cqi,1.5rem)] leading-tight font-medium"
+            >
               NYWTECK
             </p>
             <div className="mt-[0.55em] text-[clamp(0.875rem,1.8cqi,1.375rem)] leading-snug">
-              <p>Delivered a two-week Frontend Foundations bootcamp.</p>
-              <p>
+              <p data-experience-text>
+                Delivered a two-week Frontend Foundations bootcamp.
+              </p>
+              <p data-experience-text>
                 <span className="block">
                   Guided beginners in building a responsive landing page
                 </span>

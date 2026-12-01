@@ -55,7 +55,7 @@ it("settles the toolkit on viewport entry without a pin or scroll scrubbing", ()
   expect(firstCategory).toHaveStyle({ opacity: "0" })
   expect(firstTile).toHaveStyle({ opacity: "0" })
   const options = createTrigger.mock.calls[0]?.[0]
-  expect(options).toMatchObject({ start: "top bottom", once: true })
+  expect(options).toMatchObject({ start: "top 65%", once: true })
   expect(options).not.toHaveProperty("pin")
   expect(options).not.toHaveProperty("scrub")
 

@@ -1,11 +1,10 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest"
-import { act, cleanup, render, screen } from "@testing-library/react"
+import { cleanup, render, screen } from "@testing-library/react"
 import { gsap } from "gsap"
 import { mockMotionPreference } from "../test/mockMotionPreference"
 import IntroHero from "./IntroHero"
 
 beforeEach(() => {
-  sessionStorage.clear()
   vi.spyOn(window, "scrollTo").mockImplementation(() => {})
 })
 
@@ -14,7 +13,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-it("shows the editorial name and skips the opening for reduced motion", () => {
+it("shows the Hero immediately with reduced motion", () => {
   mockMotionPreference(true)
   render(<IntroHero />)
 
@@ -22,11 +21,11 @@ it("shows the editorial name and skips the opening for reduced motion", () => {
     screen.getByRole("heading", { name: "Wesal Ismail" })
   ).toBeInTheDocument()
   expect(screen.getByRole("link", { name: "Contact" })).toBeVisible()
-  expect(screen.getByText("000")).not.toBeVisible()
+  expect(screen.queryByText("000")).not.toBeInTheDocument()
   expect(document.documentElement.style.overflowY).not.toBe("scroll")
 })
 
-it("skips the completed curtain and still animates the Hero tiles on remount", () => {
+it("starts the Hero tile entrance immediately on mount and remount", () => {
   mockMotionPreference(false)
   const timeline = gsap.timeline({ paused: true })
   const timelineTo = vi.spyOn(timeline, "to")
@@ -34,16 +33,15 @@ it("skips the completed curtain and still animates the Hero tiles on remount", (
 
   const { unmount } = render(<IntroHero />)
 
-  const curtainTween = timelineTo.mock.calls[1]?.[1] as
-    { onComplete?: () => void } | undefined
-  act(() => curtainTween?.onComplete?.())
-  expect(screen.getByText("000")).not.toBeVisible()
+  expect(timelineTo).toHaveBeenCalledOnce()
+  expect(timelineTo.mock.calls[0]?.[2]).toBe(0)
+  expect(screen.queryByText("000")).not.toBeInTheDocument()
 
   unmount()
   timelineTo.mockClear()
   render(<IntroHero />)
-  expect(screen.getByText("000")).not.toBeVisible()
   expect(timelineTo).toHaveBeenCalledOnce()
+  expect(timelineTo.mock.calls[0]?.[2]).toBe(0)
   expect(timelineTo.mock.calls[0]?.[1]).toMatchObject({
     opacity: 1,
     duration: 0.42,
@@ -62,7 +60,7 @@ it("fades the first name, last name, then breathing tiles", () => {
 
   render(<IntroHero />)
 
-  const tileTargets = timelineTo.mock.calls[2]?.[0]
+  const tileTargets = timelineTo.mock.calls[0]?.[0]
   if (!Array.isArray(tileTargets)) {
     throw new Error("The entrance tween should target every tile")
   }
@@ -95,7 +93,7 @@ it("fades the first name, last name, then breathing tiles", () => {
   ])
   expect(gsapSet.mock.calls[0]?.[1]).toMatchObject({ opacity: 0 })
 
-  const entranceTween = timelineTo.mock.calls[2]?.[1]
+  const entranceTween = timelineTo.mock.calls[0]?.[1]
   expect(entranceTween).toMatchObject({
     opacity: 1,
     duration: 0.42,

@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react"
 import type { Skill } from "../../data/skills"
-import GrainOverlay from "../GrainOverlay"
+import { SkillTileGrainOverlay } from "../GrainOverlay"
 
 const backgrounds = {
   "deep-slate": "bg-deep-slate",
@@ -37,7 +37,7 @@ function SkillTile({ skill }: SkillTileProps) {
           overflow-clip px-1 py-2 [box-shadow:0.2rem_0.26rem_0_color-mix(in_srgb,var(--color-earth-shadow)_15%,transparent)]
           pointer-fine:group-hover/skill:rotate-0 [@media(hover:hover)]:pointer-fine:motion-safe:transition-[rotate] [@media(hover:hover)]:pointer-fine:motion-safe:duration-300 [@media(hover:hover)]:pointer-fine:motion-safe:[transition-timing-function:ease-in-out] ${backgrounds[background]} ${foregrounds[foreground]}`}
       >
-        <GrainOverlay opacity={0.18} />
+        <SkillTileGrainOverlay />
         {"icon" in skill.mark ? (
           <span
             aria-hidden="true"

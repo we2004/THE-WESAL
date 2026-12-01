@@ -36,8 +36,8 @@ function useArtisticInterludeAnimation({
           words,
           {
             opacity: 1,
-            duration: 0.5,
-            stagger: 0.16,
+            duration: 1,
+            stagger: 0.2,
             ease: "power1.out"
           },
           0
@@ -46,16 +46,16 @@ function useArtisticInterludeAnimation({
           flowers,
           {
             strokeDashoffset: 0,
-            duration: 3.4,
-            stagger: 0.1,
+            duration: 4.5,
+            stagger: 0.14,
             ease: "power1.inOut"
           },
           0
         )
 
       ScrollTrigger.create({
-        trigger: section,
-        start: "top bottom",
+        trigger: words[0],
+        start: "top 65%",
         once: true,
         onEnter: () => reveal.play()
       })

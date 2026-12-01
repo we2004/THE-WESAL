@@ -48,11 +48,7 @@ function ProjectsSection() {
       className="relative isolate min-h-svh overflow-x-clip bg-dusty-blue text-deep-slate"
       aria-labelledby="projects-title"
     >
-      <GrainOverlay
-        opacity={0.24}
-        baseFrequency={1.35}
-        numOctaves={2}
-      />
+      <GrainOverlay />
 
       <div className="relative z-10 mx-auto min-h-svh w-full max-w-[112rem] px-4 py-[4.5svh] xs:px-6 md:px-8 xl:px-12 2xl:px-16">
         <header>

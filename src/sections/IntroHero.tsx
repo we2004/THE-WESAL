@@ -1,7 +1,7 @@
 import { useRef } from "react"
 import GrainOverlay from "../components/GrainOverlay"
 import SwayTile from "../components/tiles/SwayTile"
-import useIntroSequence from "../hooks/useIntroSequence"
+import useHeroEntranceAnimation from "../hooks/useHeroEntranceAnimation"
 import { useSectionStep } from "../hooks/useSectionNavigation"
 
 const firstName = ["W", "E", "S", "A", "L"]
@@ -9,15 +9,8 @@ const lastName = ["I", "S", "M", "A", "I", "L"]
 
 function IntroHero() {
   const heroRef = useRef<HTMLElement>(null)
-  const curtainRef = useRef<HTMLDivElement>(null)
-  const counterRef = useRef<HTMLSpanElement>(null)
   const tileRefs = useRef<HTMLDivElement[]>([])
-  const { isOpeningComplete, isHeroComplete } = useIntroSequence({
-    heroRef,
-    curtainRef,
-    counterRef,
-    tileRefs
-  })
+  const isHeroComplete = useHeroEntranceAnimation({ heroRef, tileRefs })
   useSectionStep(() => !isHeroComplete)
 
   return (
@@ -96,21 +89,6 @@ function IntroHero() {
             className="h-full w-full rounded-md bg-warm-ivory"
           />
         ))}
-      </div>
-
-      <div
-        ref={curtainRef}
-        aria-hidden="true"
-        hidden={isOpeningComplete}
-        className="opening-curtain absolute inset-0 z-20 flex items-end justify-end bg-earth-shadow p-4 xs:p-6 md:p-8"
-      >
-        <GrainOverlay />
-        <span
-          ref={counterRef}
-          className="opening-counter relative z-10 font-display text-[clamp(3.75rem,12vw,9rem)] leading-none tracking-[-0.06em] text-warm-ivory"
-        >
-          000
-        </span>
       </div>
     </main>
   )

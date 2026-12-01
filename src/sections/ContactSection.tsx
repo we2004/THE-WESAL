@@ -54,7 +54,7 @@ function ContactSection() {
       aria-labelledby="contact-title"
       className="relative isolate min-h-svh overflow-x-clip bg-deep-slate text-warm-ivory"
     >
-      <GrainOverlay opacity={0.14} />
+      <GrainOverlay />
       <div className="relative z-10 mx-auto flex min-h-svh w-full max-w-[112rem] flex-col px-4 py-[4.5svh] xs:px-6 md:px-8 xl:px-12 2xl:px-16">
         <p
           data-contact-intro

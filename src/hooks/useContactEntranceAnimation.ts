@@ -17,7 +17,8 @@ function useContactEntranceAnimation(
     )
       return
 
-    const intro = section.querySelectorAll("[data-contact-intro]")
+    const [marker, ...intro] = section.querySelectorAll("[data-contact-intro]")
+    if (!marker) return
     const title = section.querySelectorAll("[data-contact-title]")
     const details = section.querySelectorAll("[data-contact-detail]")
     const flower = section.querySelectorAll<SVGPathElement>(
@@ -29,7 +30,7 @@ function useContactEntranceAnimation(
 
     gsap.registerPlugin(ScrollTrigger)
     const context = gsap.context(() => {
-      gsap.set([...intro, ...title, ...details], { opacity: 0 })
+      gsap.set([marker, ...intro, ...title, ...details], { opacity: 0 })
       gsap.set(title, { y: 18 })
 
       const artworkPaths = [...flower, ...butterflies]
@@ -37,48 +38,49 @@ function useContactEntranceAnimation(
 
       const entrance = gsap.timeline({ paused: true })
       entrance
-        .addLabel("drawArtwork", 0.18)
+        .addLabel("drawArtwork", 0.36)
+        .to(marker, { opacity: 1, duration: 0.5, ease: "power2.out" }, 0)
         .to(
           intro,
-          { opacity: 1, duration: 0.35, stagger: 0.1, ease: "power2.out" },
-          0
+          { opacity: 1, duration: 0.9, stagger: 0.22, ease: "power2.out" },
+          0.22
         )
         .to(
           title,
           {
             opacity: 1,
             y: 0,
-            duration: 0.55,
-            stagger: 0.12,
+            duration: 1.05,
+            stagger: 0.22,
             ease: "power2.out",
             clearProps: "transform"
           },
-          0.26
+          0.55
         )
         .to(
           details,
-          { opacity: 1, duration: 0.4, stagger: 0.07, ease: "power2.out" },
-          0.72
+          { opacity: 1, duration: 0.9, stagger: 0.2, ease: "power2.out" },
+          1.2
         )
 
       addSvgDrawingAnimation(
         entrance,
         Array.from(flower),
         "drawArtwork",
-        3.4,
-        0.1
+        4.5,
+        0.14
       )
       addSvgDrawingAnimation(
         entrance,
         Array.from(butterflies),
         "drawArtwork",
-        1.3,
+        2,
         0.33
       )
 
       ScrollTrigger.create({
-        trigger: section,
-        start: "top bottom",
+        trigger: intro[0] ?? marker,
+        start: "clamp(top 65%)",
         once: true,
         onEnter: () => entrance.play()
       })

@@ -78,14 +78,6 @@ html.section-scroll-locked {
   perspective: 68rem;
 }
 
-.opening-counter {
-  font-variant-numeric: tabular-nums;
-}
-
-.opening-curtain[hidden] {
-  display: none;
-}
-
 @keyframes screenshot-fade {
   from {
     opacity: 0;

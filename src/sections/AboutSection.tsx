@@ -27,7 +27,7 @@ function AboutSection() {
       aria-labelledby="about-title"
       className="relative isolate min-h-svh overflow-hidden bg-burnt-ochre"
     >
-      <GrainOverlay opacity={0.16} />
+      <GrainOverlay />
 
       <svg
         aria-hidden="true"

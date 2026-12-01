@@ -14,7 +14,7 @@ function SkillsSection() {
       aria-labelledby="skills-title"
       className="relative isolate min-h-svh overflow-x-clip bg-dusty-blue text-deep-slate"
     >
-      <GrainOverlay opacity={0.24} />
+      <GrainOverlay />
       <svg
         aria-hidden="true"
         focusable="false"
