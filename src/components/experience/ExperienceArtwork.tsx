@@ -1,73 +1,40 @@
-const flowers = [
-  {
-    transform: "translate(20 208) scale(.3)",
-    d: "M0 0 C-9 -36 13 -77 7 -110 C-15 -112 -47 -140 -36 -151 C-23 -166 1 -133 7 -110 C-1 -137 4 -174 19 -170 C39 -165 28 -133 7 -110 C31 -137 58 -133 55 -118 C52 -104 25 -106 7 -110"
-  },
-  {
-    transform: "translate(70 208) scale(.38)",
-    d: "M0 0 C13 -38 -13 -72 -7 -105 C-40 -102 -52 -126 -34 -132 C-19 -136 -10 -119 -7 -105 C-20 -135 -10 -157 5 -151 C20 -143 7 -118 -7 -105 C11 -126 41 -126 40 -111 C39 -98 11 -99 -7 -105"
-  },
-  {
-    transform: "translate(128 208) scale(.34)",
-    d: "M0 0 C8 -51 31 -79 11 -133 C-13 -131 -42 -142 -34 -154 C-25 -168 -1 -151 11 -133 C0 -156 12 -181 25 -173 C39 -163 24 -145 11 -133 C30 -151 57 -150 55 -137 C53 -125 25 -126 11 -133"
-  },
-  {
-    transform: "translate(186 208) scale(.4)",
-    d: "M0 0 C-18 -49 -11 -91 14 -136 C25 -158 28 -176 21 -193 C-8 -184 -36 -197 -25 -208 C-11 -218 9 -204 21 -193 C9 -222 21 -246 36 -235 C49 -225 34 -204 21 -193 C42 -210 66 -206 63 -194 C60 -182 37 -185 21 -193"
-  },
-  {
-    transform: "translate(250 208) scale(.4)",
-    d: "M0 0 C12 -31 16 -65 10 -98 C32 -126 67 -142 65 -127 C62 -103 33 -90 10 -98 C19 -164 -14 -216 -11 -286 C-42 -280 -75 -301 -61 -313 C-46 -326 -25 -301 -11 -286 C-25 -317 -9 -350 9 -342 C26 -332 7 -300 -11 -286 C20 -307 55 -306 56 -291 C54 -275 11 -277 -11 -286"
-  },
-  {
-    transform: "translate(310 208) scale(.38)",
-    d: "M0 0 C12 -45 3 -98 -12 -145 C-47 -155 -67 -189 -12 -145 C-28 -202 -28 -238 -13 -272 C9 -307 65 -329 60 -310 C49 -282 14 -268 -13 -272 C-2 -319 17 -345 39 -372 C-9 -377 -56 -406 -39 -420 C-21 -438 15 -410 39 -372 C19 -412 38 -459 64 -449 C92 -435 65 -394 39 -372 C75 -397 113 -391 114 -374 C113 -356 73 -360 39 -372"
-  }
-]
-
 const butterflyPath =
-  "M0 0 C-3 -8 -6 -9 -9 -11 M0 0 C1 -7 4 -10 7 -11 M0 0 C-5 -15 -23 -22 -25 -10 C-26 -3 -16 6 -3 6 C-17 4 -21 19 -11 19 C-4 19 0 10 0 0 C4 -14 21 -21 25 -10 C29 -1 17 5 3 6 C15 5 22 15 14 19 C7 22 3 12 0 0 C-2 5 -2 11 1 16"
+  "M0 0 C-7 -15 -23 -22 -25 -10 C-27 0 -15 5 0 0 C-16 4 -17 19 -8 17 C-2 16 0 6 0 0 C6 -16 21 -23 25 -13 C29 -3 16 4 0 0 C14 1 23 13 14 16 C7 19 2 8 0 0"
 
 function ExperienceArtwork() {
   return (
     <svg
       aria-hidden="true"
       focusable="false"
-      viewBox="0 0 365 210"
-      className="pointer-events-none w-full max-w-[25rem] self-end justify-self-start md:col-start-1 md:row-start-2"
+      viewBox="0 0 620 215"
+      preserveAspectRatio="none"
+      className="pointer-events-none relative mt-auto h-[clamp(9rem,38vw,16rem)] w-full pt-4 md:h-[clamp(12rem,34.7vw,46svh)]"
       fill="none"
+      strokeWidth="1"
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <g
-        className="stroke-burnt-ochre"
-        strokeWidth="2"
-      >
-        {flowers.map(({ d, transform }) => (
-          <path
-            key={d}
-            data-experience-flower
-            d={d}
-            transform={transform}
-            vectorEffect="non-scaling-stroke"
-          />
-        ))}
+      <g className="stroke-burnt-ochre">
+        <path d="M-4 169 C58 196 92 156 138 145 C184 132 215 168 255 166 C309 164 329 105 381 104 C409 103 420 119 443 114 C451 113 458 108 464 105 C488 88 495 104 483 121 C467 143 460 153 475 157 C498 162 527 142 554 140 C582 137 601 147 624 163" />
+        <path d="M73 174 C84 164 87 156 86 146 C84 134 91 124 95 117 C83 106 85 94 93 95 C105 96 98 109 95 117 C105 101 119 100 117 108 C115 116 104 119 95 117 C110 119 111 137 102 132 C96 129 93 122 95 117 C83 124 69 124 71 115 C73 107 88 109 95 117 M86 158 C82 148 72 140 66 142 C67 148 75 153 83 153 M86 158 C90 149 96 143 102 144 C100 150 94 154 86 158" />
+        <path d="M464 105 C478 88 486 73 484 50 C462 46 446 34 449 24 C454 8 475 17 484 50 C476 25 481 7 492 5 C509 2 511 24 484 50 C504 34 523 30 529 40 C539 56 503 63 484 50 M467 101 C467 78 450 59 438 62 C432 66 445 79 454 84 C463 89 466 95 467 101 C482 91 500 81 509 86 C517 93 495 102 481 100" />
+        <path d="M498 155 C509 147 524 125 534 115 C528 106 531 99 536 101 C544 104 538 112 534 115 C542 108 550 109 550 114 C550 119 541 120 534 115 C542 120 545 128 540 129 C534 129 532 122 534 115 C523 118 515 113 518 109 C521 105 529 109 534 115 M510 145 C502 136 499 127 501 124 C508 126 511 134 510 145" />
       </g>
-      <g
-        className="stroke-deep-slate"
-        strokeWidth="1.1"
-      >
+      <g className="stroke-deep-slate">
         <path
-          data-experience-butterfly
           d={butterflyPath}
-          transform="translate(122 45) rotate(-21) scale(.44)"
-          vectorEffect="non-scaling-stroke"
+          transform="translate(192 122) rotate(-22) scale(.71)"
+          strokeWidth="1.41"
         />
         <path
-          data-experience-butterfly
           d={butterflyPath}
-          transform="translate(298 96) rotate(28) scale(.32)"
-          vectorEffect="non-scaling-stroke"
+          transform="translate(407 32) rotate(-6) scale(.66)"
+          strokeWidth="1.52"
+        />
+        <path
+          d={butterflyPath}
+          transform="translate(565 78) rotate(21) scale(.56)"
+          strokeWidth="1.79"
         />
       </g>
     </svg>

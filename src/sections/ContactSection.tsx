@@ -87,12 +87,7 @@ function ContactSection() {
                 CONNECT.
               </span>
             </h2>
-            <p
-              data-contact-detail
-              className="mt-5 text-base leading-relaxed font-light md:text-lg"
-            >
-              Something thoughtful, creative, or just a little different.
-            </p>
+          
             <ul className="mt-[clamp(1.5rem,5svh,3.5rem)] flex flex-wrap items-center gap-x-[clamp(0.5rem,1.8vw,1.25rem)] gap-y-4">
               {contactLinks.map(({ label, href, external, width, outline }) => (
                 <li
