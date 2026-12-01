@@ -91,14 +91,14 @@ function IntroHero() {
         ))}
 
         <SwayTile
-          gridClassName="col-span-6"
+          gridClassName="col-span-6 [container-type:inline-size]"
           isActive={isHeroComplete}
           tileRef={(element) => {
             if (element) {
               tileRefs.current[firstName.length + lastName.length] = element
             }
           }}
-          className="grid h-full w-full place-items-center rounded-md bg-warm-ivory text-center font-display text-burnt-ochre [font-size:clamp(1.25rem,3.5vw,3.25rem)] leading-[0.82] tracking-[-0.045em]"
+          className="grid h-full w-full place-items-center px-[12%] rounded-md bg-warm-ivory text-center font-display text-burnt-ochre [font-size:clamp(0.75rem,22cqw,3.25rem)] leading-[0.82] tracking-[-0.045em] md:[font-size:clamp(1.25rem,3.5vw,3.25rem)]"
         >
           <span>
             FRONT
@@ -108,27 +108,27 @@ function IntroHero() {
         </SwayTile>
 
         <SwayTile
-          gridClassName="col-span-6"
+          gridClassName="col-span-6 [container-type:inline-size]"
           isActive={isHeroComplete}
           tileRef={(element) => {
             if (element) {
               tileRefs.current[firstName.length + lastName.length + 1] = element
             }
           }}
-          className="grid h-full w-full place-items-center rounded-md bg-warm-ivory text-center font-display text-burnt-ochre [font-size:clamp(1.25rem,3.5vw,3.25rem)] leading-none tracking-[-0.045em]"
+          className="grid h-full w-full place-items-center px-[12%] rounded-md bg-warm-ivory text-center font-display text-burnt-ochre [font-size:clamp(0.75rem,22cqw,3.25rem)] leading-none tracking-[-0.045em] md:[font-size:clamp(1.25rem,3.5vw,3.25rem)]"
         >
           WEB
         </SwayTile>
 
         <SwayTile
-          gridClassName="col-span-6"
+          gridClassName="col-span-6 [container-type:inline-size]"
           isActive={isHeroComplete}
           tileRef={(element) => {
             if (element) {
               tileRefs.current[firstName.length + lastName.length + 2] = element
             }
           }}
-          className="grid h-full w-full place-items-center rounded-md bg-warm-ivory text-center font-display text-burnt-ochre [font-size:clamp(1.25rem,3.5vw,3.25rem)] leading-[0.82] tracking-[-0.045em]"
+          className="grid h-full w-full place-items-center px-[12%] rounded-md bg-warm-ivory text-center font-display text-burnt-ochre [font-size:clamp(0.75rem,22cqw,3.25rem)] leading-[0.82] tracking-[-0.045em] md:[font-size:clamp(1.25rem,3.5vw,3.25rem)]"
         >
           <span>
             DEVE
@@ -138,7 +138,7 @@ function IntroHero() {
         </SwayTile>
 
         <SwayTile
-          gridClassName="col-span-6"
+          gridClassName="col-span-6 [container-type:inline-size]"
           isActive={isHeroComplete}
           tileRef={(element) => {
             if (element) {
@@ -150,7 +150,7 @@ function IntroHero() {
           <svg
             aria-hidden="true"
             viewBox="0 0 120 120"
-            className="h-[78%] w-[78%]"
+            className="h-[70%] w-[70%] md:h-[78%] md:w-[78%]"
             fill="none"
           >
             <path
@@ -165,7 +165,7 @@ function IntroHero() {
         </SwayTile>
 
         <SwayTile
-          gridClassName="col-span-6"
+          gridClassName="col-span-6 [container-type:inline-size]"
           isActive={isHeroComplete}
           tileRef={(element) => {
             if (element) {
@@ -177,7 +177,7 @@ function IntroHero() {
           <svg
             aria-hidden="true"
             viewBox="0 0 120 120"
-            className="h-[78%] w-[78%] rotate-180"
+            className="h-[70%] w-[70%] rotate-180 md:h-[78%] md:w-[78%]"
             fill="none"
           >
             <path
