@@ -17,6 +17,7 @@ function useAboutScrollAnimation({
 }: AboutScrollRefs) {
   const navigation = useSectionNavigation()
   const phase = navigation?.phase
+  const isInFlow = navigation?.isInFlow
   const finish = navigation?.finish
   const completed = useRef(false)
   const drawing = useRef<gsap.core.Tween | null>(null)
@@ -79,8 +80,13 @@ function useAboutScrollAnimation({
   }, [finish, paragraphRefs, pathRef, sectionRef, titleRef])
 
   useLayoutEffect(() => {
+    if (isInFlow && reveal.current && !completed.current) {
+      // Direct navigation skips the gesture sequence but leaves About readable.
+      completed.current = true
+      reveal.current.progress(1, true).pause()
+    }
     if (phase === "entering" || phase === "active") drawing.current?.play()
-  }, [phase])
+  }, [isInFlow, phase])
 
   useSectionStep(({ axis, direction }) => {
     const sequence = reveal.current

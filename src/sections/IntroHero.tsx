@@ -1,8 +1,11 @@
-import { useRef } from "react"
+import { useRef, type MouseEvent } from "react"
 import GrainOverlay from "../components/GrainOverlay"
 import SwayTile from "../components/tiles/SwayTile"
 import useHeroEntranceAnimation from "../hooks/useHeroEntranceAnimation"
-import { useSectionStep } from "../hooks/useSectionNavigation"
+import {
+  useSectionNavigation,
+  useSectionStep
+} from "../hooks/useSectionNavigation"
 
 const firstName = ["W", "E", "S", "A", "L"]
 const lastName = ["I", "S", "M", "A", "I", "L"]
@@ -11,7 +14,18 @@ function IntroHero() {
   const heroRef = useRef<HTMLElement>(null)
   const tileRefs = useRef<HTMLDivElement[]>([])
   const isHeroComplete = useHeroEntranceAnimation({ heroRef, tileRefs })
+  const navigation = useSectionNavigation()
   useSectionStep(() => !isHeroComplete)
+
+  const handleContactClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+
+    const contact = document.getElementById("contact")
+    if (!navigation || !contact) return
+
+    event.preventDefault()
+    navigation.navigateTo(contact)
+  }
 
   return (
     <main
@@ -25,6 +39,7 @@ function IntroHero() {
         <a
           className="flex min-h-11 items-center justify-center text-end transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-warm-ivory"
           href="#contact"
+          onClick={handleContactClick}
         >
           Contact{" "}
           <span

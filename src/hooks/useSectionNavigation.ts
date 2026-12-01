@@ -9,7 +9,9 @@ type StepHandler = (step: SectionStep) => boolean
 
 type SectionNavigation = {
   phase: "before" | "entering" | "active"
+  isInFlow: boolean
   finish: () => void
+  navigateTo: (target: HTMLElement) => void
   index: number
   register: (index: number, handler: StepHandler) => () => void
 }

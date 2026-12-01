@@ -23,8 +23,20 @@ type StackedSectionTransitionProps = {
 
 type Phase = "hero" | "cover" | "about" | "release" | "flow"
 
+function scrollToSection(target: HTMLElement) {
+  const immediate = window.matchMedia("(prefers-reduced-motion: reduce)")
+    .matches
+  const lenis = getSmoothScroll()
+  if (lenis) {
+    lenis.scrollTo(target, { immediate })
+  } else {
+    target.scrollIntoView({ behavior: immediate ? "instant" : "smooth" })
+  }
+}
+
 function StackedSectionTransition({ sections }: StackedSectionTransitionProps) {
   const about = useRef<HTMLDivElement>(null)
+  const pendingDestination = useRef<HTMLElement | null>(null)
   const handlers = useRef(new Map<number, (step: SectionStep) => boolean>())
   const [phase, setPhase] = useState<Phase>(() =>
     window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
@@ -61,6 +73,15 @@ function StackedSectionTransition({ sections }: StackedSectionTransitionProps) {
 
   const finish = useCallback(() => changePhase("release"), [changePhase])
   const resumeFlow = () => changePhase("flow")
+  const navigateTo = (target: HTMLElement) => {
+    if (phase === "flow") {
+      scrollToSection(target)
+      return
+    }
+
+    pendingDestination.current = target
+    changePhase("flow")
+  }
   const isTransitioning = useCallback(
     () => phaseRef.current === "cover" || phaseRef.current === "release",
     []
@@ -120,6 +141,14 @@ function StackedSectionTransition({ sections }: StackedSectionTransitionProps) {
     }
   }, [changePhase, phase])
 
+  useLayoutEffect(() => {
+    if (phase !== "flow" || !pendingDestination.current) return
+    // The previous phase's cleanup has released the scroll lock.
+    const target = pendingDestination.current
+    pendingDestination.current = null
+    scrollToSection(target)
+  }, [phase])
+
   return (
     <div className="relative isolate w-full min-w-0 overflow-x-clip">
       {sections.map(({ id, content }, index) => {
@@ -136,6 +165,8 @@ function StackedSectionTransition({ sections }: StackedSectionTransitionProps) {
               index,
               register,
               finish,
+              navigateTo,
+              isInFlow: phase === "flow",
               phase: isActive
                 ? "active"
                 : phase === "cover" && isAbout
