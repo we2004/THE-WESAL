@@ -7,6 +7,18 @@ let tickerCallback: ((time: number) => void) | null = null
 
 gsap.registerPlugin(ScrollTrigger)
 
+function supportsTouchSync() {
+  const { userAgent, maxTouchPoints } = navigator
+  const iosVersion = /(?:iPhone|iPad|iPod).*?OS (\d+)[_.]/.exec(userAgent)
+  const desktopIPad = /Macintosh/.test(userAgent) && maxTouchPoints > 1
+  const version =
+    iosVersion?.[1] ??
+    (desktopIPad ? /Version\/(\d+)/.exec(userAgent)?.[1] : undefined)
+
+  // Lenis touch synchronization can be unstable before iOS 16.
+  return version === undefined || Number(version) >= 16
+}
+
 export function startSmoothScroll(initialPosition?: number) {
   if (
     lenis ||
@@ -17,10 +29,13 @@ export function startSmoothScroll(initialPosition?: number) {
   }
 
   lenis = new Lenis({
-    lerp: 0.095,
+    lerp: 0.05,
     smoothWheel: true,
-    wheelMultiplier: 0.9,
-    touchMultiplier: 1
+    wheelMultiplier: 0.8,
+    syncTouch: supportsTouchSync(),
+    syncTouchLerp: 0.07,
+    touchMultiplier: 0.9,
+    touchInertiaExponent: 1.4
   })
 
   if (initialPosition !== undefined) {

@@ -6,7 +6,8 @@ export type ProjectScreenshot = {
 export type Project = {
   id: string
   title: string
-  description: string
+  mainDescription: string
+  secondDescription: string
   technologies: string[]
   category: string
   screenshots: ProjectScreenshot[]

@@ -7,9 +7,19 @@ import {
 } from "../utils/svgDrawing"
 
 const flowerTimings = [
-  { delay: 1.1, duration: 1.45 },
-  { delay: 3, duration: 1.5 },
-  { delay: 3.25, duration: 1.25 }
+  [
+    { delay: 1.1, duration: 2.2 },
+    { delay: 1.65, duration: 0.9 },
+    { delay: 1.85, duration: 0.9 }
+  ],
+  [
+    { delay: 3, duration: 2.3 },
+    { delay: 3.5, duration: 1.4 }
+  ],
+  [
+    { delay: 3.25, duration: 2.1 },
+    { delay: 3.85, duration: 0.95 }
+  ]
 ]
 
 function useExperienceEntranceAnimation(
@@ -29,8 +39,10 @@ function useExperienceEntranceAnimation(
     if (!marker || !heading) return
 
     const columns = section.querySelectorAll("[data-experience-role]")
-    const [line, ...flowers] = section.querySelectorAll<SVGPathElement>(
-      "[data-experience-flowers] path"
+    const line = section.querySelector<SVGPathElement>("[data-experience-line]")
+    const flowers = Array.from(
+      section.querySelectorAll("[data-experience-flower]"),
+      (flower) => Array.from(flower.querySelectorAll<SVGPathElement>("path"))
     )
     const butterflies = Array.from(
       section.querySelectorAll<SVGPathElement>(
@@ -41,13 +53,13 @@ function useExperienceEntranceAnimation(
     gsap.registerPlugin(ScrollTrigger)
     const context = gsap.context(() => {
       const entrance = gsap.timeline({
-        defaults: { ease: "power2.out", clearProps: "opacity,transform" },
+        defaults: { ease: "power2.out" },
         scrollTrigger: { trigger: marker, start: "top 65%", once: true }
       })
       entrance
         .addLabel("revealRoles", 0.95)
-        .from(marker, { opacity: 0, duration: 0.5 }, 0)
-        .from(heading, { opacity: 0, duration: 1 }, 0.28)
+        .from(marker, { opacity: 0, duration: 0.5, clearProps: "opacity" }, 0)
+        .from(heading, { opacity: 0, duration: 1, clearProps: "opacity" }, 0.28)
 
       columns.forEach((column) => {
         entrance.from(
@@ -57,24 +69,28 @@ function useExperienceEntranceAnimation(
             y: 10,
             duration: 0.8,
             stagger: 0.22,
-            ease: "power1.out"
+            ease: "power1.out",
+            clearProps: "opacity,transform"
           },
           "revealRoles"
         )
       })
 
       if (!line) return
-      prepareSvgPathsForDrawing([line, ...flowers, ...butterflies])
+      prepareSvgPathsForDrawing([line, ...flowers.flat(), ...butterflies])
       addSvgDrawingAnimation(entrance, [line], "revealRoles", 4.5, 0)
       addSvgDrawingAnimation(entrance, butterflies, "revealRoles", 1.3, 0.33)
 
-      // Start each flower as the wandering line reaches its stem.
-      flowerTimings.forEach(({ delay, duration }, index) => {
-        const flower = flowers[index]
-        if (!flower) return
-        const label = `drawFlower${index}`
-        entrance.addLabel(label, `revealRoles+=${delay}`)
-        addSvgDrawingAnimation(entrance, [flower], label, duration, 0)
+      // Start at each stem, then let the leaves branch off as it draws.
+      flowers.forEach((paths, flowerIndex) => {
+        paths.forEach((path, pathIndex) => {
+          const timing = flowerTimings[flowerIndex]?.[pathIndex]
+          if (!timing) return
+          const { delay, duration } = timing
+          const label = `drawFlower${flowerIndex}Path${pathIndex}`
+          entrance.addLabel(label, `revealRoles+=${delay}`)
+          addSvgDrawingAnimation(entrance, [path], label, duration, 0)
+        })
       })
     }, section)
 

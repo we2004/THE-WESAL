@@ -55,8 +55,7 @@ function ProjectShowcaseCard({
     const halfWidth = label.offsetWidth / 2
     const maxX = document.documentElement.clientWidth - halfWidth
     const x = Math.min(Math.max(cursorPosition.x, halfWidth), maxX)
-    label.style.transform =
-      `translate3d(${x}px, ${cursorPosition.y}px, 0) translate(-50%, -50%)`
+    label.style.transform = `translate3d(${x}px, ${cursorPosition.y}px, 0) translate(-50%, -50%)`
   }, [cursorPosition])
 
   if (!screenshot) return null
@@ -121,7 +120,11 @@ function ProjectShowcaseCard({
         </div>
 
         <p className="mt-4 text-[0.72rem] leading-[1.42] opacity-75 md:mt-[clamp(0.75rem,1.35svh,1.15rem)] md:text-[clamp(0.72rem,0.78vw,0.86rem)]">
-          {project.description}
+          {project.mainDescription}
+        </p>
+
+        <p className="mt-4 text-[0.72rem] leading-[1.42] opacity-75 md:mt-[clamp(0.75rem,1.35svh,1.15rem)] md:text-[clamp(0.72rem,0.78vw,0.86rem)]">
+          {project.secondDescription}
         </p>
 
         <div
