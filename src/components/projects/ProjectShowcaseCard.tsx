@@ -58,8 +58,6 @@ function ProjectShowcaseCard({
     label.style.transform = `translate3d(${x}px, ${cursorPosition.y}px, 0) translate(-50%, -50%)`
   }, [cursorPosition])
 
-  if (!screenshot) return null
-
   const handlePointerEnter = (event: ReactPointerEvent<HTMLButtonElement>) => {
     if (event.pointerType !== "mouse") return
     setCursorPosition(getCursorPosition(event))
@@ -96,28 +94,30 @@ function ProjectShowcaseCard({
           {project.title}
         </h3>
 
-        <div className="mt-4 overflow-hidden bg-earth-shadow/5 md:mt-[clamp(1rem,1.8svh,1.35rem)]">
-          <button
-            type="button"
-            className={`relative block w-full overflow-hidden p-0 text-start ${cursorPosition ? "cursor-none" : "cursor-pointer"}`}
-            aria-label={`Open ${project.title} screenshot gallery`}
-            onClick={() => {
-              setCursorPosition(null)
-              onOpenScreenshot(project, 0)
-            }}
-            onPointerEnter={handlePointerEnter}
-            onPointerMove={handlePointerMove}
-            onPointerLeave={() => setCursorPosition(null)}
-          >
-            <img
-              className="block h-auto w-full object-cover"
-              src={screenshot.src}
-              alt={screenshot.altText}
-              loading="lazy"
-              decoding="async"
-            />
-          </button>
-        </div>
+        {screenshot && (
+          <div className="mt-4 overflow-hidden bg-earth-shadow/5 md:mt-[clamp(1rem,1.8svh,1.35rem)]">
+            <button
+              type="button"
+              className={`relative block w-full overflow-hidden p-0 text-start ${cursorPosition ? "cursor-none" : "cursor-pointer"}`}
+              aria-label={`Open ${project.title} screenshot gallery`}
+              onClick={() => {
+                setCursorPosition(null)
+                onOpenScreenshot(project, 0)
+              }}
+              onPointerEnter={handlePointerEnter}
+              onPointerMove={handlePointerMove}
+              onPointerLeave={() => setCursorPosition(null)}
+            >
+              <img
+                className="block h-auto w-full object-cover"
+                src={screenshot.src}
+                alt={screenshot.altText}
+                loading="lazy"
+                decoding="async"
+              />
+            </button>
+          </div>
+        )}
 
         <p className="mt-4 text-[0.72rem] leading-[1.42] opacity-75 md:mt-[clamp(0.75rem,1.35svh,1.15rem)] md:text-[clamp(0.72rem,0.78vw,0.86rem)]">
           {project.mainDescription}

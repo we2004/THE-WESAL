@@ -1,19 +1,2 @@
-# THE PORTFOLIO
-
-An editorial portfolio with a React, TypeScript, Tailwind CSS and GSAP intro, plus
-a pinned, scroll-driven About section.
-
-## Development
-
-```sh
-npm install
-npm run dev
-```
-
-## Checks
-
-```sh
-npm test
-npm run lint
-npm run build
-```
+ # THE WESAL
+ A portfolio to introduce me and my skills and my projects 
