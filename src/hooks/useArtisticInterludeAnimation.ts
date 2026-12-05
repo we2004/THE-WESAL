@@ -36,8 +36,8 @@ function useArtisticInterludeAnimation({
           words,
           {
             opacity: 1,
-            duration: 1,
-            stagger: 0.2,
+            duration: 0.75,
+            stagger: 0.18,
             ease: "power1.out"
           },
           0
@@ -55,7 +55,7 @@ function useArtisticInterludeAnimation({
 
       ScrollTrigger.create({
         trigger: words[0],
-        start: "top 65%",
+        start: "top 80%",
         once: true,
         onEnter: () => reveal.play()
       })

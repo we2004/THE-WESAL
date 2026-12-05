@@ -39,28 +39,28 @@ function useContactEntranceAnimation(
       const entrance = gsap.timeline({ paused: true })
       entrance
         .addLabel("drawArtwork", 0.36)
-        .to(marker, { opacity: 1, duration: 0.5, ease: "power2.out" }, 0)
+        .to(marker, { opacity: 1, duration: 0.4, ease: "power2.out" }, 0)
         .to(
           intro,
-          { opacity: 1, duration: 0.9, stagger: 0.22, ease: "power2.out" },
-          0.22
+          { opacity: 1, duration: 0.625, stagger: 0.15, ease: "power2.out" },
+          0.16
         )
         .to(
           title,
           {
             opacity: 1,
             y: 0,
-            duration: 1.05,
-            stagger: 0.22,
+            duration: 0.7,
+            stagger: 0.15,
             ease: "power2.out",
             clearProps: "transform"
           },
-          0.55
+          0.5
         )
         .to(
           details,
-          { opacity: 1, duration: 0.9, stagger: 0.2, ease: "power2.out" },
-          1.2
+          { opacity: 1, duration: 0.625, stagger: 0.15, ease: "power2.out" },
+          0.95
         )
 
       addSvgDrawingAnimation(
@@ -80,7 +80,7 @@ function useContactEntranceAnimation(
 
       ScrollTrigger.create({
         trigger: intro[0] ?? marker,
-        start: "clamp(top 65%)",
+        start: "clamp(top 80%)",
         once: true,
         onEnter: () => entrance.play()
       })

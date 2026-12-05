@@ -34,24 +34,24 @@ function useProjectsEntranceAnimation({
 
       const timeline = gsap.timeline({ paused: true })
       timeline
-        .to(marker, { autoAlpha: 1, duration: 0.5, ease: "power1.out" }, 0)
-        .to(wesal, { autoAlpha: 1, duration: 1, ease: "power2.out" }, 0.28)
-        .to(built, { autoAlpha: 1, duration: 1, ease: "power2.out" }, 0.5)
+        .to(marker, { autoAlpha: 1, duration: 0.4, ease: "power1.out" }, 0)
+        .to(wesal, { autoAlpha: 1, duration: 0.7, ease: "power2.out" }, 0.18)
+        .to(built, { autoAlpha: 1, duration: 0.7, ease: "power2.out" }, 0.38)
         .to(
           posters,
           {
             autoAlpha: 1,
             y: 0,
-            duration: 1.1,
-            stagger: 0.22,
+            duration: 0.85,
+            stagger: 0.15,
             ease: "power2.out"
           },
-          0.85
+          0.62
         )
 
       ScrollTrigger.create({
         trigger: marker,
-        start: "top 65%",
+        start: "top 80%",
         once: true,
         onEnter: () => timeline.play()
       })

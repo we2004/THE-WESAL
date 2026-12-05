@@ -54,12 +54,12 @@ function useExperienceEntranceAnimation(
     const context = gsap.context(() => {
       const entrance = gsap.timeline({
         defaults: { ease: "power2.out" },
-        scrollTrigger: { trigger: marker, start: "top 65%", once: true }
+        scrollTrigger: { trigger: marker, start: "top 80%", once: true }
       })
       entrance
         .addLabel("revealRoles", 0.95)
-        .from(marker, { opacity: 0, duration: 0.5, clearProps: "opacity" }, 0)
-        .from(heading, { opacity: 0, duration: 1, clearProps: "opacity" }, 0.28)
+        .from(marker, { opacity: 0, duration: 0.4, clearProps: "opacity" }, 0)
+        .from(heading, { opacity: 0, duration: 0.7, clearProps: "opacity" }, 0.25)
 
       columns.forEach((column) => {
         entrance.from(
@@ -67,8 +67,8 @@ function useExperienceEntranceAnimation(
           {
             opacity: 0,
             y: 10,
-            duration: 0.8,
-            stagger: 0.22,
+            duration: 0.65,
+            stagger: 0.15,
             ease: "power1.out",
             clearProps: "opacity,transform"
           },

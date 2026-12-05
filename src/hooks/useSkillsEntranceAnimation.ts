@@ -41,16 +41,16 @@ function useSkillsEntranceAnimation(sectionRef: RefObject<HTMLElement | null>) {
 
       const entrance = gsap.timeline({ paused: true })
       entrance
-        .to(marker, { opacity: 1, duration: 0.5, ease: "power1.out" })
+        .to(marker, { opacity: 1, duration: 0.4, ease: "power1.out" })
         .to(
           heading,
-          { opacity: 1, duration: 1, stagger: 0.22, ease: "power2.out" },
-          0.28
+          { opacity: 1, duration: 0.7, stagger: 0.15, ease: "power2.out" },
+          0.2
         )
         .to(
           categories,
-          { opacity: 1, duration: 0.9, stagger: 0.22, ease: "power2.out" },
-          0.9
+          { opacity: 1, duration: 0.625, stagger: 0.15, ease: "power2.out" },
+          0.72
         )
         .to(
           tiles,
@@ -59,17 +59,17 @@ function useSkillsEntranceAnimation(sectionRef: RefObject<HTMLElement | null>) {
             x: 0,
             y: 0,
             rotation: 0,
-            duration: 1.05,
-            stagger: 0.18,
+            duration: 0.85,
+            stagger: 0.15,
             ease: "power3.out",
             clearProps: "transform"
           },
-          1.1
+          0.85
         )
 
       ScrollTrigger.create({
         trigger: marker,
-        start: "top 65%",
+        start: "top 80%",
         once: true,
         onEnter: () => entrance.play()
       })
