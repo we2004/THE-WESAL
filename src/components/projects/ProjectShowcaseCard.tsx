@@ -22,19 +22,19 @@ type CursorPosition = {
 const posterStyles = [
   "bg-deep-slate text-warm-ivory md:rotate-[-1deg] md:transition-transform md:duration-300 md:ease-out md:hover:rotate-0 md:focus-within:rotate-0",
   "bg-warm-ivory text-deep-slate md:mt-5 md:rotate-[1deg] md:transition-transform md:duration-300 md:ease-out md:hover:rotate-0 md:focus-within:rotate-0",
-  "bg-warm-earth text-deep-slate md:rotate-[-0.75deg] md:transition-transform md:duration-300 md:ease-out md:hover:rotate-0 md:focus-within:rotate-0"
+  "bg-earth-shadow text-warm-ivory md:rotate-[-0.75deg] md:transition-transform md:duration-300 md:ease-out md:hover:rotate-0 md:focus-within:rotate-0"
 ]
 
 const accentStyles = [
   "text-dusty-blue",
   "text-burnt-ochre",
-  "text-deep-slate/70"
+  "text-warm-ivory/70"
 ]
 
 const dividerStyles = [
   "border-warm-ivory/25",
   "border-deep-slate/20",
-  "border-deep-slate/25"
+  "border-warm-ivory/25"
 ]
 
 function ProjectShowcaseCard({

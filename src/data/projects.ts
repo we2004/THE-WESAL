@@ -8,10 +8,7 @@ const screenshotPaths = Object.keys(
   .filter((path) => /\.(avif|gif|jpe?g|png|svg|webp)$/i.test(path))
   .sort((a, b) => a.localeCompare(b, "en", { numeric: true }))
 
-function getScreenshots(
-  folder: string,
-  title: string
-): ProjectScreenshot[] {
+function getScreenshots(folder: string, title: string): ProjectScreenshot[] {
   const folderPath = `/public/images/projects/${folder}/`
 
   return screenshotPaths
@@ -59,6 +56,19 @@ export const projects: Project[] = [
     liveDemoUrl: "https://me-project99-seven.vercel.app/"
   },
   {
+    id: "pixiworld",
+    title: "Pixi's World",
+    mainDescription:
+      "Developed collaboratively for a workshop, PIXI's World takes participants through different stages of software development using an interactive 3D character and immersive environments.",
+    secondDescription:
+      "I developed two chapters within PIXI's World: the home environment and the maze challenge. In the home chapter, I designed a 3D bedroom where users can make PIXI dance, jump and sleep with character animations and sound effects. For the maze chapter, I implemented an emergency scene and an interactive quiz-based challenge where participants help PIXI escape by answering software engineering questions to unlock gates and progress through the maze.",
+    technologies: ["CSS", "JavaScript", "HTML", "Three.js", "WebGL"],
+    category: "WEB APPLICATION",
+    screenshots: getScreenshots("pixiworld", "PixiWorld"),
+    githubUrl: "https://github.com/FarahJihad/pixis-world.git",
+    liveDemoUrl: "https://pixiworld.gdguj.org/"
+  },
+  {
     id: "tasks-assigner",
     title: "TasksAssigner",
     mainDescription:
@@ -69,18 +79,5 @@ export const projects: Project[] = [
     category: "AUTOMATION",
     screenshots: getScreenshots("tasksassigner", "TasksAssigner"),
     projectPageUrl: "/projects/tasks-assigner"
-  },
-  {
-    id: "movie-explorer",
-    title: "Movie Explorer",
-    mainDescription:
-      "A responsive movie discovery application using vanilla JavaScript to fetch and display real-time movie data from the TMDb API.",
-    secondDescription:
-      "Integrated with The Movie Database (TMDb) API, the application retrieves dynamic movie information, including posters, release dates, ratings, descriptions, genres, and cast details. Built entirely with vanilla JavaScript, HTML, and CSS, this project was an opportunity to explore asynchronous data fetching, dynamic DOM manipulation, API integration, and responsive interface development.",
-    technologies: ["JavaScript", "HTML", "CSS"],
-    category: "WEB APPLICATION",
-    screenshots: getScreenshots("movieexplorer", "Movie Explorer"),
-    githubUrl: "https://github.com/we2004/movie-explorer",
-    liveDemoUrl: "https://movie-w-explorer.netlify.app/"
   }
 ]
