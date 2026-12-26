@@ -1,5 +1,4 @@
 import { useRef } from "react"
-import GrainOverlay from "../components/GrainOverlay"
 import useArtisticInterludeAnimation from "../hooks/useArtisticInterludeAnimation"
 
 const flowerPaths = [
@@ -73,10 +72,9 @@ function ArtisticInterlude() {
   return (
     <section
       ref={sectionRef}
-      className="relative isolate h-svh overflow-hidden bg-deep-slate text-warm-ivory"
+      className="relative isolate h-svh overflow-hidden text-warm-ivory"
       aria-label="Artistic interlude"
     >
-      <GrainOverlay />
 
       <div
         dir="ltr"

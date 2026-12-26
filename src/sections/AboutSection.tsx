@@ -1,5 +1,4 @@
 import { useRef } from "react"
-import GrainOverlay from "../components/GrainOverlay"
 import useAboutScrollAnimation from "../hooks/useAboutScrollAnimation"
 
 const biography = [
@@ -25,9 +24,8 @@ function AboutSection() {
     <section
       ref={sectionRef}
       aria-labelledby="about-title"
-      className="relative isolate min-h-svh overflow-hidden bg-burnt-ochre"
+      className="relative isolate min-h-svh overflow-hidden"
     >
-      <GrainOverlay />
 
       <svg
         aria-hidden="true"

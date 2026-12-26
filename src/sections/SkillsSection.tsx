@@ -1,5 +1,4 @@
 import { useRef } from "react"
-import GrainOverlay from "../components/GrainOverlay"
 import SkillTile from "../components/skills/SkillTile"
 import { skillCategories } from "../data/skills"
 import useSkillsEntranceAnimation from "../hooks/useSkillsEntranceAnimation"
@@ -12,9 +11,8 @@ function SkillsSection() {
     <section
       ref={sectionRef}
       aria-labelledby="skills-title"
-      className="relative isolate min-h-svh overflow-x-clip bg-dusty-blue text-deep-slate"
+      className="relative isolate min-h-svh overflow-x-clip text-deep-slate"
     >
-      <GrainOverlay />
       <svg
         aria-hidden="true"
         focusable="false"

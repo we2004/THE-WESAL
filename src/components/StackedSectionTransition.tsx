@@ -7,6 +7,7 @@ import {
 } from "react"
 import { gsap } from "gsap"
 import useSectionGesture from "../hooks/useSectionGesture"
+import GrainOverlay from "./GrainOverlay"
 import {
   SectionNavigationContext,
   type SectionStep
@@ -23,6 +24,34 @@ type StackedSectionTransitionProps = {
 
 type Phase = "hero" | "cover" | "about" | "release" | "flow"
 
+const sectionColors: Record<string, string> = {
+  hero: "#293d4a",
+  about: "#a06429",
+  projects: "#eee8db",
+  "artistic-interlude": "#293d4a",
+  skills: "#8ba6b2",
+  experience: "#eee8db",
+  contact: "#293d4a"
+}
+const SECTION_BACKGROUND_TRANSITION_TIMING = {
+  startAtNextSectionVisible: 0.5,
+  finishAtNextSectionVisible: 1
+}
+
+function getSectionTransitionProgress(boundary: number, scrollY: number, viewportHeight: number) {
+  const { startAtNextSectionVisible, finishAtNextSectionVisible } = SECTION_BACKGROUND_TRANSITION_TIMING
+  const start = boundary - viewportHeight * (1 - startAtNextSectionVisible)
+  const end = boundary - viewportHeight * (1 - finishAtNextSectionVisible)
+  return Math.max(0, Math.min(1, (scrollY - start) / Math.max(1, end - start)))
+}
+
+function mixColors(from: string, to: string, progress: number) {
+  const parse = (color: string) => [1, 3, 5].map((offset) => Number.parseInt(color.slice(offset, offset + 2), 16))
+  const start = parse(from)
+  const end = parse(to)
+  return `rgb(${start.map((channel, index) => Math.round(channel + ((end[index] ?? channel) - channel) * progress)).join(" ")})`
+}
+
 function scrollToSection(target: HTMLElement) {
   const immediate = window.matchMedia("(prefers-reduced-motion: reduce)")
     .matches
@@ -35,6 +64,8 @@ function scrollToSection(target: HTMLElement) {
 }
 
 function StackedSectionTransition({ sections }: StackedSectionTransitionProps) {
+  const root = useRef<HTMLDivElement>(null)
+  const pageBackground = useRef<HTMLDivElement>(null)
   const about = useRef<HTMLDivElement>(null)
   const pendingDestination = useRef<HTMLElement | null>(null)
   const handlers = useRef(new Map<number, (step: SectionStep) => boolean>())
@@ -98,6 +129,87 @@ function StackedSectionTransition({ sections }: StackedSectionTransitionProps) {
     }
   }, [changePhase])
 
+  useLayoutEffect(() => {
+    const rootElement = root.current
+    const background = pageBackground.current
+    if (!rootElement || !background) return
+    let frame = 0
+    const renderBackground = () => {
+      frame = 0
+      const sectionElements = Array.from(rootElement.querySelectorAll<HTMLElement>("[data-section]"))
+      if (!sectionElements.length) return
+      const viewportHeight = window.innerHeight
+      const scrollY = window.scrollY
+
+      if (phase === "hero" || phase === "cover") {
+        background.style.backgroundColor = sectionColors.hero
+      } else if (phase === "about" || phase === "release") {
+        background.style.backgroundColor = sectionColors.about
+      } else {
+        let color = sectionColors[sectionElements[0]?.dataset.section ?? "hero"] ?? sectionColors.hero
+        for (let index = 1; index < sectionElements.length; index += 1) {
+          const nextSection = sectionElements[index]
+          if (!nextSection) continue
+          const nextColor = sectionColors[nextSection.dataset.section ?? ""]
+          if (!nextColor) continue
+          const boundary = window.scrollY + nextSection.getBoundingClientRect().top
+          const progress = getSectionTransitionProgress(boundary, scrollY, viewportHeight)
+          if (progress < 1) {
+            if (progress <= 0) break
+            color = mixColors(color, nextColor, progress)
+            break
+          }
+          color = nextColor
+        }
+        background.style.backgroundColor = color
+      }
+
+      for (let index = 0; index < sectionElements.length; index += 1) {
+        const section = sectionElements[index]
+        if (!section) continue
+        if (phase !== "flow") {
+          section.style.removeProperty("opacity")
+          continue
+        }
+        const incomingBoundary = index > 0 ? section : null
+        const outgoingBoundary = sectionElements[index + 1] ?? null
+        const incomingProgress = incomingBoundary
+          ? getSectionTransitionProgress(scrollY + incomingBoundary.getBoundingClientRect().top, scrollY, viewportHeight)
+          : 1
+        const outgoingProgress = outgoingBoundary
+          ? getSectionTransitionProgress(scrollY + outgoingBoundary.getBoundingClientRect().top, scrollY, viewportHeight)
+          : 0
+        const opacity = incomingProgress * (1 - outgoingProgress)
+        if (section.dataset.section === "projects") {
+          section.style.removeProperty("opacity")
+          for (const content of section.querySelectorAll<HTMLElement>("[data-project-fade]")) {
+            content.style.opacity = String(opacity)
+          }
+        } else {
+          section.style.opacity = String(opacity)
+        }
+      }
+    }
+    const scheduleRender = () => {
+      if (frame) return
+      frame = window.requestAnimationFrame(renderBackground)
+    }
+    renderBackground()
+    window.addEventListener("scroll", scheduleRender, { passive: true })
+    window.addEventListener("resize", scheduleRender)
+    return () => {
+      window.removeEventListener("scroll", scheduleRender)
+      window.removeEventListener("resize", scheduleRender)
+      if (frame) window.cancelAnimationFrame(frame)
+      for (const section of rootElement.querySelectorAll<HTMLElement>("[data-section]")) {
+        section.style.removeProperty("opacity")
+        for (const content of section.querySelectorAll<HTMLElement>("[data-project-fade]")) {
+          content.style.removeProperty("opacity")
+        }
+      }
+    }
+  }, [phase, sections])
+
   const isLocked = phase !== "flow"
   useLayoutEffect(() => {
     if (!isLocked) return
@@ -157,7 +269,15 @@ function StackedSectionTransition({ sections }: StackedSectionTransitionProps) {
   }, [phase])
 
   return (
-    <div className="relative isolate w-full min-w-0 overflow-x-clip">
+    <div ref={root} className="relative isolate w-full min-w-0 overflow-x-clip">
+      <div
+        ref={pageBackground}
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0"
+        style={{ backgroundColor: sectionColors.hero }}
+      >
+        <GrainOverlay />
+      </div>
       {sections.map(({ id, content }, index) => {
         const isHero = index === 0
         const isAbout = index === 1
@@ -186,7 +306,8 @@ function StackedSectionTransition({ sections }: StackedSectionTransitionProps) {
               data-section={id}
               inert={!isActive}
               tabIndex={isAbout ? -1 : undefined}
-              className="relative outline-none"
+              className="relative z-10 outline-none"
+              style={isAbout && phase === "cover" ? { backgroundColor: sectionColors.about } : undefined}
             >
               {content}
             </div>

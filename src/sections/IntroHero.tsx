@@ -1,5 +1,4 @@
 import { useRef, type MouseEvent } from "react"
-import GrainOverlay from "../components/GrainOverlay"
 import SwayTile from "../components/tiles/SwayTile"
 import useHeroEntranceAnimation from "../hooks/useHeroEntranceAnimation"
 import {
@@ -30,9 +29,8 @@ function IntroHero() {
   return (
     <main
       ref={heroRef}
-      className="relative isolate flex min-h-svh flex-col justify-between overflow-hidden bg-deep-slate px-3 py-3 xs:px-5 xs:py-4 md:px-6 md:py-5 xl:px-8 xl:py-6"
+      className="relative isolate flex min-h-svh flex-col justify-between overflow-hidden px-3 py-3 xs:px-5 xs:py-4 md:px-6 md:py-5 xl:px-8 xl:py-6"
     >
-      <GrainOverlay />
 
       <header className="relative z-10 flex min-h-11 items-center justify-between gap-4 text-[0.625rem] font-light uppercase tracking-[0.16em] text-warm-ivory xs:text-xs">
         <p>Wesal Ismail</p>

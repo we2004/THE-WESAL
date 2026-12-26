@@ -1,5 +1,4 @@
 import { useRef } from "react"
-import GrainOverlay from "../components/GrainOverlay"
 import ExperienceArtwork from "../components/experience/ExperienceArtwork"
 import useExperienceEntranceAnimation from "../hooks/useExperienceEntranceAnimation"
 
@@ -11,9 +10,8 @@ function ExperienceSection() {
     <section
       ref={sectionRef}
       aria-labelledby="experience-title"
-      className="relative isolate flex min-h-svh flex-col bg-warm-ivory font-sans text-deep-slate"
+      className="relative isolate flex min-h-svh flex-col font-sans text-deep-slate"
     >
-      <GrainOverlay />
       <div className="@container relative z-10 px-[max(1.25rem,4.75%)] pt-[clamp(1.25rem,2.8vw,3rem)]">
         <header>
           <p

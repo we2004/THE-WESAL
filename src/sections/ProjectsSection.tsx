@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState, type FocusEvent } from "react"
-import GrainOverlay from "../components/GrainOverlay"
 import ProjectShowcaseCard from "../components/projects/ProjectShowcaseCard"
 import ProjectLightbox from "../components/projects/ProjectLightbox"
 import useProjectsEntranceAnimation from "../hooks/useProjectsEntranceAnimation"
@@ -122,7 +121,7 @@ function ProjectsSection() {
   }, [])
 
   const desktopLayout = !reduceMotion
-  return <section ref={sectionRef} className="relative isolate min-h-svh overflow-x-clip bg-warm-ivory text-deep-slate lg:min-h-0" aria-labelledby="projects-title"><GrainOverlay />
+  return <section ref={sectionRef} className="relative isolate min-h-svh overflow-x-clip text-deep-slate lg:min-h-0" aria-labelledby="projects-title">
     <div className={`relative z-10 ${desktopLayout ? "lg:sticky lg:top-0 lg:flex lg:h-svh lg:flex-col lg:overflow-hidden" : ""}`}>
       <header className={`flex w-full shrink-0 flex-col justify-center px-4 py-8 xs:px-6 md:px-8 ${desktopLayout ? "lg:px-[clamp(2rem,5vw,6rem)] lg:pb-[clamp(1.5rem,3svh,2.5rem)] lg:pt-[clamp(1rem,3svh,2.25rem)]" : ""}`}>
           <p ref={markerRef} className="m-0 text-[clamp(0.625rem,0.8vw,0.875rem)] font-light tracking-[0.16em]">//02</p>

@@ -1,5 +1,4 @@
 ﻿import { useRef, type MouseEvent } from "react"
-import GrainOverlay from "../components/GrainOverlay"
 import ContactArtwork from "../components/contact/ContactArtwork"
 import useContactEntranceAnimation from "../hooks/useContactEntranceAnimation"
 import { getSmoothScroll } from "../hooks/useSmoothScroll"
@@ -52,9 +51,8 @@ function ContactSection() {
       ref={sectionRef}
       id="contact"
       aria-labelledby="contact-title"
-      className="relative isolate min-h-svh overflow-x-clip bg-deep-slate text-warm-ivory"
+      className="relative isolate min-h-svh overflow-x-clip text-warm-ivory"
     >
-      <GrainOverlay />
       <div className="relative z-10 mx-auto flex min-h-svh w-full max-w-[112rem] flex-col px-4 py-[4.5svh] xs:px-6 md:px-8 xl:px-12 2xl:px-16">
         <p
           data-contact-intro

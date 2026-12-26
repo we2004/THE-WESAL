@@ -29,7 +29,7 @@ function ProjectShowcaseCard({ project, number, active, onOpenScreenshot, onFocu
   }
 
   return <article aria-labelledby={`project-title-${project.id}`} onFocusCapture={onFocusCapture} className="grid min-h-0 grid-cols-1 items-start gap-8 lg:h-full lg:grid-cols-2 lg:items-start lg:gap-[clamp(2rem,5vw,6rem)]">
-    <div className="order-2 min-w-0 lg:order-1 lg:flex lg:max-h-full lg:flex-col">
+    <div data-project-fade className="order-2 min-w-0 lg:order-1 lg:flex lg:max-h-full lg:flex-col">
       <h3 id={`project-title-${project.id}`} className={`m-0 max-w-[14ch] font-display leading-[0.92] tracking-[-0.055em] outline-none transition-[font-size] duration-500 motion-reduce:transition-none ${expanded ? "text-[clamp(1.8rem,2.8vw,3.2rem)]" : "text-[clamp(2.35rem,4vw,4.5rem)]"}`}>{project.title}</h3>
       <div className={`grid transition-[grid-template-rows,opacity,margin] duration-500 motion-reduce:transition-none ${expanded ? "mt-0 grid-rows-[0fr] opacity-0" : "mt-5 grid-rows-[1fr] opacity-100"}`} aria-hidden={expanded}>
         <p className="m-0 max-w-[39rem] overflow-hidden text-[clamp(0.95rem,1.2vw,1.12rem)] leading-relaxed text-deep-slate/75">{project.mainDescription}</p>
@@ -51,7 +51,7 @@ function ProjectShowcaseCard({ project, number, active, onOpenScreenshot, onFocu
         </div>}
         <p className="mb-0 mt-3 text-xs leading-relaxed tracking-wide text-warm-ivory/85">{project.technologies.join(" / ")}</p>
       </div>
-      {(project.githubUrl || project.liveDemoUrl) && <nav className="flex flex-wrap gap-x-6 gap-y-1 pt-2" aria-label={`${project.title} links`}>
+      {(project.githubUrl || project.liveDemoUrl) && <nav data-project-fade className="flex flex-wrap gap-x-6 gap-y-1 pt-2" aria-label={`${project.title} links`}>
         {project.githubUrl && <a className="min-h-11 inline-flex items-center font-semibold underline underline-offset-4" href={project.githubUrl} target="_blank" rel="noopener noreferrer">Repository</a>}
         {project.liveDemoUrl && <a className="min-h-11 inline-flex items-center font-semibold underline underline-offset-4" href={project.liveDemoUrl} target="_blank" rel="noopener noreferrer">Live demo</a>}
       </nav>}
