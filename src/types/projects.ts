@@ -13,5 +13,4 @@ export type Project = {
   screenshots: ProjectScreenshot[]
   githubUrl?: string
   liveDemoUrl?: string
-  projectPageUrl?: string
 }

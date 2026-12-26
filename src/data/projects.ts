@@ -77,7 +77,6 @@ export const projects: Project[] = [
       "By simply sending a natural-language message to a Telegram bot, an AI agent extracts relevant information, including the task, subject, dates, and optional notes, and automatically creates the corresponding entry in my Notion calendar. The workflow handles both individual dates and date ranges, returning a confirmation once the task has been successfully added.",
     technologies: ["n8n", "Telegram Bot", "Notion API", "AI"],
     category: "AUTOMATION",
-    screenshots: getScreenshots("tasksassigner", "TasksAssigner"),
-    projectPageUrl: "/projects/tasks-assigner"
+    screenshots: getScreenshots("tasksassigner", "TasksAssigner")
   }
 ]

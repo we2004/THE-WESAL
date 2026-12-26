@@ -40,7 +40,8 @@ function StackedSectionTransition({ sections }: StackedSectionTransitionProps) {
   const handlers = useRef(new Map<number, (step: SectionStep) => boolean>())
   const [phase, setPhase] = useState<Phase>(() =>
     window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-    sections.length < 2
+    sections.length < 2 ||
+    window.scrollY > 1
       ? "flow"
       : "hero"
   )
@@ -87,9 +88,15 @@ function StackedSectionTransition({ sections }: StackedSectionTransitionProps) {
     []
   )
   useLayoutEffect(() => {
-    startSmoothScroll(0)
-    return destroySmoothScroll
-  }, [])
+    startSmoothScroll()
+    const restoreFrame = window.requestAnimationFrame(() => {
+      if (window.scrollY > 1) changePhase("flow")
+    })
+    return () => {
+      window.cancelAnimationFrame(restoreFrame)
+      destroySmoothScroll()
+    }
+  }, [changePhase])
 
   const isLocked = phase !== "flow"
   useLayoutEffect(() => {
