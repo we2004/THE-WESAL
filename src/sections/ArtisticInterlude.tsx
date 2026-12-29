@@ -1,10 +1,11 @@
 import { useRef } from "react"
 import useArtisticInterludeAnimation from "../hooks/useArtisticInterludeAnimation"
+import { projectFlowerLineArt } from "../components/artwork/lineArt"
 
-const flowerPaths = [
+const artisticFlowerPaths = [
   {
     transform: "translate(495 900) scale(0.53)",
-    d: "M0 0 C-9 -36 13 -77 7 -110 C-15 -112 -47 -140 -36 -151 C-23 -166 1 -133 7 -110 C-1 -137 4 -174 19 -170 C39 -165 28 -133 7 -110 C31 -137 58 -133 55 -118 C52 -104 25 -106 7 -110"
+    d: projectFlowerLineArt[0]
   },
   {
     transform: "translate(580 900) scale(0.46)",
@@ -12,7 +13,7 @@ const flowerPaths = [
   },
   {
     transform: "translate(661 900) scale(0.89)",
-    d: "M0 0 C-12 -30 -16 -54 -7 -76 C-31 -80 -48 -64 -7 -76 C-1 -103 38 -120 28 -165 C-9 -151 -54 -175 -33 -192 C-18 -204 9 -184 28 -165 C8 -199 17 -235 35 -230 C57 -223 45 -187 28 -165 C56 -191 90 -187 85 -172 C80 -155 48 -156 28 -165"
+    d: projectFlowerLineArt[1]
   },
   {
     transform: "translate(770 900) scale(0.64)",
@@ -24,7 +25,7 @@ const flowerPaths = [
   },
   {
     transform: "translate(984 900) scale(1.03)",
-    d: "M0 0 C-5 -31 -8 -58 -10 -85 C13 -112 42 -120 37 -109 C30 -86 7 -78 -10 -85 C-36 -130 -31 -167 -12 -219 C-48 -221 -73 -242 -60 -252 C-45 -262 -25 -242 -12 -219 C-22 -252 -12 -286 7 -281 C25 -276 10 -237 -12 -219 C13 -229 48 -223 48 -209 C46 -192 11 -205 -12 -219"
+    d: projectFlowerLineArt[2]
   },
   {
     transform: "translate(1060 900) scale(0.67)",
@@ -115,7 +116,7 @@ function ArtisticInterlude() {
         preserveAspectRatio="xMidYMax meet"
         viewBox="450 410 1170 490"
       >
-        {flowerPaths.map((flower, index) => (
+        {artisticFlowerPaths.map((flower, index) => (
           <path
             key={index}
             ref={(element) => {

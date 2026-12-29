@@ -1,5 +1,4 @@
-const butterflyPath =
-  "M0 0 C-7 -15 -23 -22 -25 -10 C-27 0 -15 5 0 0 C-16 4 -17 19 -8 17 C-2 16 0 6 0 0 C6 -16 21 -23 25 -13 C29 -3 16 4 0 0 C14 1 23 13 14 16 C7 19 2 8 0 0"
+import { experienceButterflyPath } from "../artwork/lineArt"
 
 function ExperienceArtwork() {
   return (
@@ -35,17 +34,17 @@ function ExperienceArtwork() {
       </g>
       <g data-experience-butterflies className="stroke-deep-slate">
         <path
-          d={butterflyPath}
+          d={experienceButterflyPath}
           transform="translate(192 122) rotate(-22) scale(.71)"
           strokeWidth="1.41"
         />
         <path
-          d={butterflyPath}
+          d={experienceButterflyPath}
           transform="translate(407 32) rotate(-6) scale(.66)"
           strokeWidth="1.52"
         />
         <path
-          d={butterflyPath}
+          d={experienceButterflyPath}
           transform="translate(565 78) rotate(21) scale(.56)"
           strokeWidth="1.79"
         />
