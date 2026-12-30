@@ -18,6 +18,7 @@ function ProjectsSection() {
   const wesalRef = useRef<HTMLSpanElement>(null)
   const builtRef = useRef<HTMLSpanElement>(null)
   const posterRefs = useRef<HTMLDivElement[]>([])
+  const keyboardNavigation = useRef(false)
   const [openImage, setOpenImage] = useState<OpenImage | null>(null)
   const [reduceMotion, setReduceMotion] = useState(() => window.matchMedia(reducedMotionQuery).matches)
   const [activeProject, setActiveProject] = useState(0)
@@ -33,6 +34,22 @@ function ProjectsSection() {
     return () => query.removeEventListener("change", update)
   }, [])
   useProjectsEntranceAnimation({ sectionRef, markerRef, wesalRef, builtRef, posterRefs })
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Tab") keyboardNavigation.current = true
+    }
+    const handlePointerDown = () => {
+      keyboardNavigation.current = false
+    }
+
+    window.addEventListener("keydown", handleKeyDown, true)
+    window.addEventListener("pointerdown", handlePointerDown, true)
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown, true)
+      window.removeEventListener("pointerdown", handlePointerDown, true)
+    }
+  }, [])
 
   useEffect(() => {
     const section = sectionRef.current
@@ -96,30 +113,37 @@ function ProjectsSection() {
     const target = event.target
     const section = sectionRef.current
     const track = trackRef.current
-    if (!section || !track || !(target instanceof HTMLElement) || !window.matchMedia(desktopQuery).matches) return
+    if (!keyboardNavigation.current || !section || !track || !(target instanceof HTMLElement) || !window.matchMedia(desktopQuery).matches) return
     const panel = target.closest<HTMLElement>("[data-project-panel]")
     if (!panel) return
     setActiveProject(Number(panel.dataset.projectIndex ?? 0))
-    const revealAfterAlign = () => requestAnimationFrame(() => {
-      const viewportLeft = 0
-      const viewportRight = section.clientWidth
+    requestAnimationFrame(() => {
       const rect = panel.getBoundingClientRect()
+      const viewportRight = section.clientWidth
       let translation = 0
-      if (rect.left < viewportLeft) translation = viewportLeft - rect.left
+      if (rect.left < 0) translation = -rect.left
       else if (rect.right > viewportRight) translation = viewportRight - rect.right
       if (!translation) return
-      const sign = getComputedStyle(section).direction === "rtl" ? 1 : -1
-      const destination = window.scrollY + translation / sign
+
+      const direction = getComputedStyle(section).direction === "rtl" ? 1 : -1
+      const distance = Math.max(0, track.scrollWidth - section.clientWidth)
+      if (!distance) return
+      const sectionTop = window.scrollY + section.getBoundingClientRect().top
+      const progress = Math.max(
+        0,
+        Math.min(1, -section.getBoundingClientRect().top / distance)
+      )
+      const destination = Math.max(
+        sectionTop,
+        Math.min(
+          sectionTop + distance,
+          sectionTop + progress * distance + translation / direction
+        )
+      )
       const lenis = getSmoothScroll()
       if (lenis) lenis.scrollTo(destination, { duration: 0.4, force: true })
       else window.scrollTo({ top: destination, behavior: "smooth" })
     })
-    if (Math.abs(section.getBoundingClientRect().top) > 2) {
-      const lenis = getSmoothScroll()
-      if (lenis) lenis.scrollTo(section, { immediate: true, force: true })
-      else window.scrollTo({ top: window.scrollY + section.getBoundingClientRect().top, behavior: "instant" })
-    }
-    revealAfterAlign()
   }, [])
 
   const desktopLayout = !reduceMotion
