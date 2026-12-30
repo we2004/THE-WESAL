@@ -41,12 +41,12 @@ function ProjectShowcaseCard({ project, number, active, onOpenScreenshot, onFocu
       </div>
       {expanded ? <button type="button" onClick={() => toggleDetails(false)} className="mt-4 min-h-11 self-start font-semibold uppercase tracking-wide underline underline-offset-4">Back</button> : <button ref={learnRef} type="button" onClick={() => toggleDetails(true)} className="mt-5 min-h-11 self-start border-b border-deep-slate pb-1 text-sm font-semibold uppercase tracking-[0.12em]">Learn more</button>}
     </div>
-    <div className="order-1 flex min-w-0 flex-col lg:order-2">
+    <div data-project-fade className="order-1 flex min-w-0 flex-col lg:order-2">
       <div className="bg-earth-shadow p-5 text-warm-ivory xs:p-6 md:p-8 xl:p-10">
         <p className="mb-3 text-xs font-semibold tracking-[0.16em] text-warm-ivory/75">{number} <span className="mx-2">/</span> {project.category}</p>
         {screenshot && <div className="relative flex justify-start">
           <button type="button" className={`block max-w-full overflow-hidden p-0 text-start ${cursorPosition ? "cursor-none" : "cursor-pointer"}`} aria-label={`Open ${project.title} screenshot gallery`} onClick={() => { setCursorPosition(null); onOpenScreenshot(project, 0) }} onPointerEnter={pointerMove} onPointerMove={pointerMove} onPointerLeave={() => setCursorPosition(null)}>
-            <img className="block h-auto max-h-[min(48svh,32rem)] w-auto max-w-full object-contain" src={screenshot.src} alt={screenshot.altText} loading="lazy" decoding="async" />
+          <img className="block h-auto max-h-[min(48svh,32rem)] w-auto max-w-full object-contain lg:max-h-[min(38svh,32rem)]" src={screenshot.src} alt={screenshot.altText} loading="lazy" decoding="async" />
           </button>
         </div>}
         <p className="mb-0 mt-3 text-xs leading-relaxed tracking-wide text-warm-ivory/85">{project.technologies.join(" / ")}</p>

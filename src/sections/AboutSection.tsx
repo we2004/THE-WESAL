@@ -2,9 +2,9 @@ import { useRef } from "react"
 import useAboutScrollAnimation from "../hooks/useAboutScrollAnimation"
 
 const biography = [
-  "Is a Software Engineering student at the University of Jeddah who loves building things and exploring what the web can become.",
-  "Is currently drawn to creative frontend development, interactive design and animations. She is also exploring full-stack development, AI-powered products and different ways to automate workflows.",
-  "Enjoys learning independently, experimenting with new ideas and figuring things out by building them. :)"
+  "I'm a Software Engineering student at the University of Jeddah, and I love building things and exploring what the web can become.",
+  "Right now I'm drawn to creative frontend development, interactive design and animation. I'm also exploring full-stack development and different ways to automate workflows.",
+  "I enjoy learning on my own, experimenting with new ideas and figuring things out by building them. :)"
 ]
 
 function AboutSection() {
@@ -53,16 +53,16 @@ function AboutSection() {
           //01
         </p>
 
-        <div className="flex flex-1 flex-col pt-7 md:justify-center md:pt-0">
+        <div className="flex flex-1 flex-col pt-8 md:justify-center md:pt-0">
           <h2
             id="about-title"
             ref={titleRef}
-            className="whitespace-nowrap font-display text-[clamp(1.75rem,17.5vw,8.25rem)] leading-[0.78] tracking-[-0.08em] text-warm-ivory md:text-[clamp(8.25rem,10.3vw,12rem)]"
+            className="whitespace-nowrap font-display text-[clamp(2.5rem,9vw,7.5rem)] leading-[0.78] tracking-[-0.08em] text-warm-ivory md:text-[clamp(3.5rem,6.25vw,7.5rem)]"
           >
-            WESAL
+            ABOUT ME
           </h2>
 
-          <div className="mt-6 max-w-[34rem] space-y-3 font-sans text-[clamp(0.8125rem,1.875vw,0.875rem)] leading-[1.55] text-warm-ivory md:mt-[clamp(2.25rem,2.8125vw,3.5rem)] md:max-w-[clamp(25rem,42.5vw,50rem)] md:space-y-[clamp(1rem,1.25vw,1.5rem)] md:text-[clamp(0.875rem,1.5625vw,1rem)] lg:text-[clamp(1rem,1.25vw,1.5rem)]">
+          <div className="mt-8 max-w-[34rem] space-y-3 font-sans text-[clamp(0.8125rem,1.875vw,0.875rem)] leading-[1.55] text-warm-ivory md:mt-10 md:max-w-[clamp(25rem,42.5vw,50rem)] md:space-y-[clamp(1rem,1.25vw,1.5rem)] md:text-[clamp(0.875rem,1.5625vw,1rem)] lg:text-[clamp(1rem,1.25vw,1.5rem)]">
             {biography.map((paragraph, index) => (
               <p
                 key={paragraph}

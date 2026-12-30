@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, type RefObject } from "react"
 import { gsap } from "gsap"
-import { useSectionNavigation, useSectionStep } from "./useSectionNavigation"
+import { useSectionNavigation } from "./useSectionNavigation"
 
 type AboutScrollRefs = {
   sectionRef: RefObject<HTMLElement | null>
@@ -19,6 +19,9 @@ function useAboutScrollAnimation({
   const phase = navigation?.phase
   const isInFlow = navigation?.isInFlow
   const finish = navigation?.finish
+  const prefersReducedMotion =
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
   const completed = useRef(false)
   const drawing = useRef<gsap.core.Tween | null>(null)
   const reveal = useRef<gsap.core.Timeline | null>(null)
@@ -34,7 +37,7 @@ function useAboutScrollAnimation({
       !path ||
       !title ||
       paragraphs.length !== 3 ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      prefersReducedMotion
     )
       return
 
@@ -66,7 +69,6 @@ function useAboutScrollAnimation({
           duration: index === 0 ? 0.34 : 0.42,
           ease: "power1.out"
         })
-        if (index < blocks.length - 1) sequence.addPause()
       })
       reveal.current = sequence
     }, section)
@@ -77,7 +79,7 @@ function useAboutScrollAnimation({
       reveal.current = null
       completed.current = false
     }
-  }, [finish, paragraphRefs, pathRef, sectionRef, titleRef])
+  }, [finish, paragraphRefs, pathRef, prefersReducedMotion, sectionRef, titleRef])
 
   useLayoutEffect(() => {
     if (isInFlow && reveal.current && !completed.current) {
@@ -85,18 +87,18 @@ function useAboutScrollAnimation({
       completed.current = true
       reveal.current.progress(1, true).pause()
     }
-    if (phase === "entering" || phase === "active") drawing.current?.play()
-  }, [isInFlow, phase])
-
-  useSectionStep(({ axis, direction }) => {
-    const sequence = reveal.current
-    if (completed.current || !sequence) return false
-    if (axis === "horizontal" || direction < 0 || !sequence.paused())
-      return true
-
-    sequence.play()
-    return true
-  })
+    if (phase === "entering" || phase === "active") {
+      if (prefersReducedMotion) {
+        if (phase === "active" && !completed.current) {
+          completed.current = true
+          finish?.()
+        }
+        return
+      }
+      drawing.current?.play()
+      if (!completed.current) reveal.current?.play()
+    }
+  }, [finish, isInFlow, phase, prefersReducedMotion])
 }
 
 export default useAboutScrollAnimation

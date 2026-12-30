@@ -10,7 +10,6 @@ export type Skill = {
   name: string
   mark: { icon: string } | { text: string }
   colors: [background: SkillColor, foreground: "deep-slate" | "warm-ivory"]
-  rotation: number
 }
 
 export const skillCategories: { title: string; skills: Skill[] }[] = [
@@ -20,55 +19,32 @@ export const skillCategories: { title: string; skills: Skill[] }[] = [
       {
         name: "React",
         mark: { icon: "react" },
-        colors: ["deep-slate", "warm-ivory"],
-        rotation: -7
+        colors: ["deep-slate", "warm-ivory"]
       },
       {
         name: "TypeScript",
         mark: { icon: "typescript" },
-        colors: ["earth-shadow", "warm-ivory"],
-        rotation: 6
+        colors: ["earth-shadow", "warm-ivory"]
       },
       {
         name: "JavaScript",
         mark: { icon: "javascript" },
-        colors: ["warm-ivory", "deep-slate"],
-        rotation: -5
+        colors: ["dusty-blue", "deep-slate"]
       },
       {
         name: "HTML",
         mark: { icon: "html5" },
-        colors: ["burnt-ochre", "warm-ivory"],
-        rotation: 7
+        colors: ["burnt-ochre", "warm-ivory"]
       },
       {
         name: "CSS",
         mark: { icon: "css3" },
-        colors: ["deep-slate", "warm-ivory"],
-        rotation: -6
+        colors: ["deep-slate", "warm-ivory"]
       },
       {
         name: "Tailwind CSS",
         mark: { icon: "tailwindcss" },
-        colors: ["warm-earth", "deep-slate"],
-        rotation: 4
-      }
-    ]
-  },
-  {
-    title: "Data & Integration",
-    skills: [
-      {
-        name: "SQL",
-        mark: { icon: "database" },
-        colors: ["earth-shadow", "warm-ivory"],
-        rotation: -3
-      },
-      {
-        name: "REST APIs",
-        mark: { text: "API" },
-        colors: ["warm-ivory", "deep-slate"],
-        rotation: 5
+        colors: ["warm-earth", "deep-slate"]
       }
     ]
   },
@@ -78,14 +54,12 @@ export const skillCategories: { title: string; skills: Skill[] }[] = [
       {
         name: "Figma",
         mark: { icon: "figma" },
-        colors: ["warm-ivory", "deep-slate"],
-        rotation: -6
+        colors: ["dusty-blue", "deep-slate"]
       },
       {
         name: "n8n",
         mark: { icon: "n8n" },
-        colors: ["deep-slate", "warm-ivory"],
-        rotation: -5
+        colors: ["deep-slate", "warm-ivory"]
       }
     ]
   },
@@ -95,14 +69,12 @@ export const skillCategories: { title: string; skills: Skill[] }[] = [
       {
         name: "Git",
         mark: { icon: "git" },
-        colors: ["burnt-ochre", "warm-ivory"],
-        rotation: -7
+        colors: ["burnt-ochre", "warm-ivory"]
       },
       {
         name: "GitHub",
         mark: { icon: "github" },
-        colors: ["deep-slate", "warm-ivory"],
-        rotation: 6
+        colors: ["deep-slate", "warm-ivory"]
       }
     ]
   }

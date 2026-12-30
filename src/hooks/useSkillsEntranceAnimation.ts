@@ -35,8 +35,7 @@ function useSkillsEntranceAnimation(sectionRef: RefObject<HTMLElement | null>) {
         opacity: 0,
         x: (index: number) =>
           offsets[index % offsets.length][0] * inlineDirection,
-        y: (index: number) => offsets[index % offsets.length][1],
-        rotation: (index: number) => (index % 2 ? 4 : -4)
+        y: (index: number) => offsets[index % offsets.length][1]
       })
 
       const entrance = gsap.timeline({ paused: true })
@@ -58,7 +57,6 @@ function useSkillsEntranceAnimation(sectionRef: RefObject<HTMLElement | null>) {
             opacity: 1,
             x: 0,
             y: 0,
-            rotation: 0,
             duration: 0.85,
             stagger: 0.15,
             ease: "power3.out",

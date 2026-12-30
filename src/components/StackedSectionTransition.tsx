@@ -29,7 +29,7 @@ const sectionColors: Record<string, string> = {
   about: "#a06429",
   projects: "#eee8db",
   "artistic-interlude": "#293d4a",
-  skills: "#8ba6b2",
+  skills: "#eee8db",
   experience: "#eee8db",
   contact: "#293d4a"
 }

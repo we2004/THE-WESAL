@@ -23,6 +23,9 @@ function SwayTile({
   isActive,
   tileRef
 }: SwayTileProps) {
+  const prefersReducedMotion =
+    typeof window !== "undefined" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
   const rotation = useMotionValue(0)
   const animation = useRef<ReturnType<typeof animate> | null>(null)
   const pointerWithin = useRef(false)
@@ -63,6 +66,7 @@ function SwayTile({
   }, [rotation])
 
   const handleMouseEnter = () => {
+    if (prefersReducedMotion) return
     if (
       lastTouchAt.current !== null &&
       performance.now() - lastTouchAt.current < 700
@@ -75,6 +79,7 @@ function SwayTile({
   }
 
   const handleMouseLeave = () => {
+    if (prefersReducedMotion) return
     if (
       lastTouchAt.current !== null &&
       performance.now() - lastTouchAt.current < 700
@@ -87,7 +92,7 @@ function SwayTile({
   }
 
   const handlePointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (!isActive || event.pointerType !== "touch") return
+    if (prefersReducedMotion || !isActive || event.pointerType !== "touch") return
 
     lastTouchAt.current = performance.now()
     const currentRotation = rotation.get()
@@ -108,8 +113,8 @@ function SwayTile({
   }
 
   useEffect(() => {
-    if (isActive && pointerWithin.current) startSway()
-  }, [isActive, startSway])
+    if (!prefersReducedMotion && isActive && pointerWithin.current) startSway()
+  }, [isActive, prefersReducedMotion, startSway])
 
   useEffect(
     () => () => {

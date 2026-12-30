@@ -74,13 +74,13 @@ function ContactSection() {
             >
               <span
                 data-contact-title
-                className="block text-[1.12em]"
+                className="block text-[1.12em] text-warm-ivory"
               >
                 LET'S
-              </span>{" "}
+              </span>
               <span
                 data-contact-title
-                className="block text-warm-earth"
+                className="block text-[1.12em] text-warm-earth"
               >
                 CONNECT.
               </span>

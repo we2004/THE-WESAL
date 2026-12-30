@@ -23,13 +23,13 @@ function ExperienceSection() {
           <h2
             id="experience-title"
             data-experience-heading
-            className="mt-[0.13em] font-display text-[min(13cqi,8rem)] leading-[0.92] tracking-[-0.065em] md:text-[min(9.5cqi,4rem)]"
+            className="mt-4 whitespace-nowrap font-display text-[min(11.5cqi,8rem)] leading-[0.92] tracking-[-0.065em] xs:mt-5 md:mt-6 md:text-[min(9.5cqi,4rem)]"
           >
-            WESAL <span className="text-burnt-ochre">GREW</span>
+            EXPERIENCE
           </h2>
         </header>
 
-        <div className="mt-[clamp(1.5rem,3.5cqi,3rem)] grid items-start gap-y-8 md:grid-cols-2 md:gap-x-[2.5cqi]">
+        <div className="mt-[clamp(2rem,3.5cqi,3rem)] grid items-start gap-y-8 md:grid-cols-2 md:gap-x-[2.5cqi]">
           <article
             data-experience-role
             className="min-w-0"

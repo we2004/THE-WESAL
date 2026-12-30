@@ -51,12 +51,12 @@ function SkillsSection() {
           </p>
           <h2
             id="skills-title"
-            className="mt-[0.12em] whitespace-nowrap font-display text-[clamp(2rem,7.8vw,7.5rem)] leading-[0.82] tracking-[-0.085em]"
+            className="mt-4 whitespace-nowrap font-display text-[clamp(2rem,7.8vw,7.5rem)] leading-[0.82] tracking-[-0.085em] xs:mt-5 md:mt-6"
           >
-            <span>WESAL</span> <span className="text-warm-ivory">USES</span>
+            <span>SKILLS</span>
           </h2>
         </header>
-        <div className="mt-[clamp(1.5rem,4svh,3.25rem)]">
+        <div className="mt-[clamp(2rem,4svh,3.5rem)]">
           {skillCategories.map(({ title, skills }, index) => {
             const titleId = `skills-category-${index + 1}`
 

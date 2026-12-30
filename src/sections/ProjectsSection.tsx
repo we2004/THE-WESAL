@@ -126,9 +126,9 @@ function ProjectsSection() {
   return <section ref={sectionRef} className="relative isolate min-h-svh overflow-x-clip text-deep-slate lg:min-h-0" aria-labelledby="projects-title">
     <div ref={backgroundContainerRef} className={`relative z-10 ${desktopLayout ? "lg:sticky lg:top-0 lg:flex lg:h-svh lg:flex-col lg:overflow-hidden" : ""}`}>
       <ProjectsBackgroundFlowers containerRef={backgroundContainerRef} sectionRef={sectionRef} desktopEnabled={desktopLayout} />
-      <header className={`relative z-10 flex w-full shrink-0 flex-col justify-center px-4 py-8 xs:px-6 md:px-8 ${desktopLayout ? "lg:px-[clamp(2rem,5vw,6rem)] lg:pb-[clamp(1.5rem,3svh,2.5rem)] lg:pt-[clamp(1rem,3svh,2.25rem)]" : ""}`}>
+      <header className={`relative z-10 flex w-full shrink-0 flex-col justify-center px-4 py-8 xs:px-6 md:px-8 ${desktopLayout ? "lg:px-[clamp(2rem,5vw,6rem)] lg:pb-[clamp(1.75rem,3svh,2.75rem)] lg:pt-[clamp(1rem,3svh,2.25rem)]" : ""}`}>
           <p ref={markerRef} className="m-0 text-[clamp(0.625rem,0.8vw,0.875rem)] font-light tracking-[0.16em]">//02</p>
-          <h2 id="projects-title" aria-label="WESAL BUILT" className="mt-[0.12em] whitespace-nowrap font-display text-[clamp(2rem,7.8vw,7.5rem)] leading-[0.82] tracking-[-0.085em]"><span ref={wesalRef}>WESAL</span>{" "}<span ref={builtRef} className="text-burnt-ochre">BUILT</span></h2>
+          <h2 id="projects-title" aria-label="PROJECTS" className="mt-4 whitespace-nowrap font-display text-[clamp(2rem,7.8vw,7.5rem)] leading-[0.82] tracking-[-0.085em] text-burnt-ochre xs:mt-5 md:mt-6"><span ref={wesalRef}>PRO</span><span ref={builtRef}>JECTS</span></h2>
       </header>
       <div ref={trackRef} className={`relative flex min-h-svh flex-col ${desktopLayout ? "lg:h-0 lg:min-h-0 lg:w-max lg:flex-1 lg:flex-row lg:rtl:flex-row-reverse lg:will-change-transform" : ""}`}>
         {projects.map((project, index) => <div key={project.id} data-project-panel data-project-index={index} ref={(element) => { if (element) posterRefs.current[index] = element }} className={`relative z-10 w-full shrink-0 px-4 py-8 xs:px-6 md:px-8 ${desktopLayout ? "lg:h-full lg:w-[clamp(46rem,88vw,102rem)] lg:px-[clamp(2rem,5vw,6rem)] lg:py-[clamp(1.5rem,4svh,3rem)]" : ""}`}>

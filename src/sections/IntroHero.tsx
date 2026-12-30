@@ -49,7 +49,7 @@ function IntroHero() {
         </a>
       </header>
 
-      <h1 className="sr-only">Wesal Ismail</h1>
+      <h1 className="sr-only">Wesal Ismail, frontend developer</h1>
 
       <div
         className="intro-grid relative z-10 mx-auto"
@@ -89,111 +89,29 @@ function IntroHero() {
         ))}
 
         <SwayTile
-          gridClassName="col-span-6 [container-type:inline-size]"
+          gridClassName="col-span-12 [container-type:inline-size]"
           isActive={isHeroComplete}
           tileRef={(element) => {
             if (element) {
               tileRefs.current[firstName.length + lastName.length] = element
             }
           }}
-          className="grid h-full w-full place-items-center px-[12%] rounded-md bg-warm-ivory text-center font-display text-burnt-ochre [font-size:clamp(0.75rem,22cqw,3.25rem)] leading-[0.82] tracking-[-0.045em] md:[font-size:clamp(1.25rem,3.5vw,3.25rem)]"
+          className="grid h-full w-full place-items-center rounded-md bg-warm-ivory px-[8%] text-center font-display text-burnt-ochre [font-size:clamp(0.875rem,4.5vw,5.25rem)] leading-none tracking-[-0.045em] whitespace-nowrap"
         >
-          <span>
-            FRONT
-            <br />
-            END
-          </span>
+          FRONTEND
         </SwayTile>
 
         <SwayTile
-          gridClassName="col-span-6 [container-type:inline-size]"
+          gridClassName="col-span-18 [container-type:inline-size]"
           isActive={isHeroComplete}
           tileRef={(element) => {
             if (element) {
               tileRefs.current[firstName.length + lastName.length + 1] = element
             }
           }}
-          className="grid h-full w-full place-items-center px-[12%] rounded-md bg-warm-ivory text-center font-display text-burnt-ochre [font-size:clamp(0.75rem,22cqw,3.25rem)] leading-none tracking-[-0.045em] md:[font-size:clamp(1.25rem,3.5vw,3.25rem)]"
+          className="grid h-full w-full place-items-center rounded-md bg-warm-ivory px-[8%] text-center font-display text-burnt-ochre [font-size:clamp(0.875rem,4.5vw,5.25rem)] leading-none tracking-[-0.045em] whitespace-nowrap"
         >
-          WEB
-        </SwayTile>
-
-        <SwayTile
-          gridClassName="col-span-6 [container-type:inline-size]"
-          isActive={isHeroComplete}
-          tileRef={(element) => {
-            if (element) {
-              tileRefs.current[firstName.length + lastName.length + 2] = element
-            }
-          }}
-          className="grid h-full w-full place-items-center px-[12%] rounded-md bg-warm-ivory text-center font-display text-burnt-ochre [font-size:clamp(0.75rem,22cqw,3.25rem)] leading-[0.82] tracking-[-0.045em] md:[font-size:clamp(1.25rem,3.5vw,3.25rem)]"
-        >
-          <span>
-            DEVE
-            <br />
-            LOPER
-          </span>
-        </SwayTile>
-
-        <SwayTile
-          gridClassName="col-span-6 [container-type:inline-size]"
-          isActive={isHeroComplete}
-          tileRef={(element) => {
-            if (element) {
-              tileRefs.current[firstName.length + lastName.length + 3] = element
-            }
-          }}
-          className="grid h-full w-full place-items-center rounded-md bg-warm-ivory"
-        >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 120 120"
-            className="h-[70%] w-[70%] md:h-[78%] md:w-[78%]"
-            fill="none"
-          >
-            <path
-              d="M60 108 C65 82 61 61 55 43 C43 35 34 24 43 18 C52 12 59 25 55 43 C61 24 68 10 76 16 C84 23 74 36 55 43 C76 31 93 35 92 44 C91 54 72 51 55 43"
-              stroke="var(--color-burnt-ochre)"
-              strokeWidth="2.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              vectorEffect="non-scaling-stroke"
-            />
-          </svg>
-        </SwayTile>
-
-        <SwayTile
-          gridClassName="col-span-6 [container-type:inline-size]"
-          isActive={isHeroComplete}
-          tileRef={(element) => {
-            if (element) {
-              tileRefs.current[firstName.length + lastName.length + 4] = element
-            }
-          }}
-          className="grid h-full w-full place-items-center rounded-md bg-warm-ivory"
-        >
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 120 120"
-            className="h-[70%] w-[70%] rotate-180 md:h-[78%] md:w-[78%]"
-            fill="none"
-          >
-            <path
-              d="M60 31 C54 19 42 12 30 18 C17 25 20 45 38 51 C22 49 12 57 16 69 C21 82 40 78 51 65 C57 58 63 58 69 65 C80 78 99 82 104 69 C108 57 98 49 82 51 C100 45 103 25 90 18 C78 12 66 19 60 31 M60 31 C58 48 58 73 60 91"
-              stroke="var(--color-burnt-ochre)"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              vectorEffect="non-scaling-stroke"
-            />
-            <path
-              d="M60 91 C57 100 52 105 47 108 M60 91 C63 100 68 105 73 108"
-              stroke="var(--color-burnt-ochre)"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              vectorEffect="non-scaling-stroke"
-            />
-          </svg>
+          DEVELOPER
         </SwayTile>
       </div>
     </main>
